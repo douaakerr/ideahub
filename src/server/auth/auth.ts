@@ -15,6 +15,11 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
+    async sendResetPassword({ user, url }) {
+      if (process.env.NODE_ENV !== "production") {
+        console.info(`[IdeaHub Dev] Password reset link for ${user.email}: ${url}`);
+      }
+    },
   },
   socialProviders: {
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET

@@ -21,6 +21,7 @@ interface CommentsSectionProps {
   currentUserId: string | null;
   isAdmin: boolean;
   initialComments: CommentItem[];
+  onCountChange?: (count: number) => void;
 }
 
 export function CommentsSection({
@@ -29,6 +30,7 @@ export function CommentsSection({
   currentUserId,
   isAdmin,
   initialComments,
+  onCountChange,
 }: CommentsSectionProps) {
   const [comments, setComments] = useState<CommentItem[]>(initialComments);
   const [content, setContent] = useState("");
@@ -54,13 +56,15 @@ export function CommentsSection({
         setError(data.error ?? "Failed to post comment");
         return;
       }
-      setComments((prev) => [
-        ...prev,
+      const nextComments = [
+        ...comments,
         {
           ...data.comment,
           createdAt: new Date(data.comment.createdAt).toISOString(),
         },
-      ]);
+      ];
+      setComments(nextComments);
+      onCountChange?.(nextComments.length);
       setContent("");
     } finally {
       setSubmitting(false);
@@ -100,7 +104,9 @@ export function CommentsSection({
       setError(data.error ?? "Failed to delete comment");
       return;
     }
-    setComments((prev) => prev.filter((c) => c.id !== commentId));
+    const nextComments = comments.filter((c) => c.id !== commentId);
+    setComments(nextComments);
+    onCountChange?.(nextComments.length);
   }
 
   return (

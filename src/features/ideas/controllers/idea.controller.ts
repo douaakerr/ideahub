@@ -9,12 +9,14 @@ import {
   createIdea,
   deleteIdea,
   getIdeaById,
+  listAdminIdeas,
   listMyIdeas,
   listPublicIdeas,
   moderateIdea,
   updateIdea,
 } from "../services/idea.service";
 import {
+  adminIdeasQuerySchema,
   createIdeaSchema,
   listIdeasQuerySchema,
   moderateIdeaSchema,
@@ -175,4 +177,30 @@ export async function handleModerateIdea(request: Request, id: string) {
   }
 
   return NextResponse.json({ idea: result.idea });
+}
+
+export async function handleListAdminIdeas(request: Request) {
+  const { error: adminError } = await requireAdmin();
+  if (adminError) return adminError;
+
+  const { searchParams } = new URL(request.url);
+  const parsed = adminIdeasQuerySchema.safeParse({
+    status: searchParams.get("status") ?? undefined,
+    page: searchParams.get("page") ?? undefined,
+    limit: searchParams.get("limit") ?? undefined,
+  });
+
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: "Invalid admin query parameters",
+        details: parsed.error.flatten().fieldErrors,
+      },
+      { status: 400 }
+    );
+  }
+
+  const { status, page, limit } = parsed.data;
+  const result = await listAdminIdeas(page, limit, status);
+  return NextResponse.json(result);
 }

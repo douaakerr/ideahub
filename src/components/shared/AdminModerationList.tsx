@@ -1,15 +1,19 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Check, ShieldCheck, X } from "lucide-react";
-import type { IdeaCategory } from "@/generated/prisma/enums";
+import type { IdeaCategory, IdeaStatus } from "@/generated/prisma/enums";
+import type { AdminIdeaFilterStatus } from "@/features/ideas/services/idea.service";
 import { IDEA_CATEGORY_LABELS } from "@/features/ideas/types/idea.types";
 
-export interface PendingIdeaItem {
+export interface AdminIdeaItem {
   id: string;
   title: string;
   description: string;
   category: IdeaCategory;
+  status: IdeaStatus;
+  rejectionReason: string | null;
   createdAt: string;
   author: {
     id: string;
@@ -18,12 +22,34 @@ export interface PendingIdeaItem {
   };
 }
 
+const EMPTY_MESSAGES: Record<AdminIdeaFilterStatus, { title: string; body: string }> = {
+  PENDING: {
+    title: "All caught up",
+    body: "There are no pending ideas waiting for review.",
+  },
+  APPROVED: {
+    title: "No approved ideas",
+    body: "Approved member proposals will appear here.",
+  },
+  REJECTED: {
+    title: "No rejected ideas",
+    body: "Ideas rejected with feedback will appear here.",
+  },
+  ALL: {
+    title: "No ideas yet",
+    body: "No ideas have been submitted to IdeaHub yet.",
+  },
+};
+
 export function AdminModerationList({
   initialIdeas,
+  activeStatus,
 }: {
-  initialIdeas: PendingIdeaItem[];
+  initialIdeas: AdminIdeaItem[];
+  activeStatus: AdminIdeaFilterStatus;
 }) {
-  const [ideas, setIdeas] = useState<PendingIdeaItem[]>(initialIdeas);
+  const router = useRouter();
+  const [ideas, setIdeas] = useState<AdminIdeaItem[]>(initialIdeas);
   const [rejectingId, setRejectingId] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -46,8 +72,20 @@ export function AdminModerationList({
         setError(data.error ?? "Failed to approve idea");
         return;
       }
-      setIdeas((prev) => prev.filter((item) => item.id !== id));
+
+      if (activeStatus === "PENDING") {
+        setIdeas((prev) => prev.filter((item) => item.id !== id));
+      } else {
+        setIdeas((prev) =>
+          prev.map((item) =>
+            item.id === id
+              ? { ...item, status: "APPROVED", rejectionReason: null }
+              : item
+          )
+        );
+      }
       setFeedback("Idea approved and published to the public feed.");
+      router.refresh();
     } finally {
       setBusyId(null);
     }
@@ -64,12 +102,13 @@ export function AdminModerationList({
     setBusyId(id);
 
     try {
+      const trimmedReason = reason.trim();
       const res = await fetch(`/api/ideas/${id}/moderate`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           status: "REJECTED",
-          rejectionReason: reason.trim(),
+          rejectionReason: trimmedReason,
         }),
       });
       const data = await res.json();
@@ -77,14 +116,28 @@ export function AdminModerationList({
         setError(data.error ?? "Failed to reject idea");
         return;
       }
-      setIdeas((prev) => prev.filter((item) => item.id !== id));
+
+      if (activeStatus === "PENDING") {
+        setIdeas((prev) => prev.filter((item) => item.id !== id));
+      } else {
+        setIdeas((prev) =>
+          prev.map((item) =>
+            item.id === id
+              ? { ...item, status: "REJECTED", rejectionReason: trimmedReason }
+              : item
+          )
+        );
+      }
       setRejectingId(null);
       setReason("");
       setFeedback("Idea rejected with feedback for the author.");
+      router.refresh();
     } finally {
       setBusyId(null);
     }
   }
+
+  const emptyCopy = EMPTY_MESSAGES[activeStatus];
 
   return (
     <div className="flex flex-col gap-4">
@@ -99,23 +152,32 @@ export function AdminModerationList({
         <div className="empty-state">
           <ShieldCheck className="h-8 w-8 text-success" />
           <h2 className="mt-3 text-base font-semibold text-primary">
-            All caught up
+            {emptyCopy.title}
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            There are no pending ideas waiting for review.
-          </p>
+          <p className="mt-1 text-sm text-muted">{emptyCopy.body}</p>
         </div>
       ) : (
         ideas.map((idea) => {
           const isRejecting = rejectingId === idea.id;
           const isBusy = busyId === idea.id;
+          const isPending = idea.status === "PENDING";
 
           return (
             <article key={idea.id} className="card">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="badge badge-pending">PENDING</span>
+                    <span
+                      className={`badge ${
+                        idea.status === "APPROVED"
+                          ? "badge-approved"
+                          : idea.status === "REJECTED"
+                            ? "badge-rejected"
+                            : "badge-pending"
+                      }`}
+                    >
+                      {idea.status}
+                    </span>
                     <span className="badge badge-category">
                       {IDEA_CATEGORY_LABELS[idea.category]}
                     </span>
@@ -135,7 +197,7 @@ export function AdminModerationList({
                   </div>
                 </div>
 
-                {!isRejecting && (
+                {isPending && !isRejecting && (
                   <div className="flex shrink-0 items-center gap-2">
                     <button
                       type="button"
@@ -163,12 +225,15 @@ export function AdminModerationList({
                 )}
               </div>
 
-              {isRejecting && (
+              {idea.status === "REJECTED" && idea.rejectionReason && (
+                <div className="rejection-box">
+                  <strong>Rejection reason:</strong> {idea.rejectionReason}
+                </div>
+              )}
+
+              {isPending && isRejecting && (
                 <div className="mt-4 border-t border-border pt-4">
-                  <label
-                    htmlFor={`reason-${idea.id}`}
-                    className="form-label"
-                  >
+                  <label htmlFor={`reason-${idea.id}`} className="form-label">
                     Rejection reason (required)
                   </label>
                   <textarea

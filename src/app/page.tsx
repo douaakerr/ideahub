@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowBigUp, ArrowRight, Lightbulb, MessageSquare } from "lucide-react";
+import { Lightbulb } from "lucide-react";
 import { AddIdeaButton } from "@/components/shared/AddIdeaButton";
+import { FeedIdeaCard } from "@/components/shared/FeedIdeaCard";
 import type { IdeaCategory } from "@/generated/prisma/enums";
 import { listPublicIdeas } from "@/features/ideas/services/idea.service";
 import {
@@ -8,6 +9,8 @@ import {
   IDEA_CATEGORY_DESCRIPTIONS,
   IDEA_CATEGORY_LABELS,
 } from "@/features/ideas/types/idea.types";
+import { getSession } from "@/server/auth";
+import { prisma } from "@/server/database";
 
 export const dynamic = "force-dynamic";
 
@@ -35,17 +38,32 @@ export default async function HomePage({
   const page = Number.isInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
   const activeCategory = isValidCategory(rawCategory) ? rawCategory : undefined;
 
-  const { data: ideas, pagination } = await listPublicIdeas(
-    page,
-    10,
-    activeCategory
-  );
+  const [session, { data: ideas, pagination }] = await Promise.all([
+    getSession(),
+    listPublicIdeas(page, 10, activeCategory),
+  ]);
+
+  const currentUserId = session?.user?.id ?? null;
+  const isAdmin = session?.user?.role === "ADMIN";
+
+  const userVotes =
+    currentUserId && ideas.length > 0
+      ? await prisma.vote.findMany({
+          where: {
+            userId: currentUserId,
+            ideaId: { in: ideas.map((i) => i.id) },
+          },
+          select: { ideaId: true },
+        })
+      : [];
+
+  const votedIdeaIds = new Set(userVotes.map((v) => v.ideaId));
 
   return (
     <main className="flex-1">
       <section className="hero-band">
         <div className="hero-grid">
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-7">
             <p className="hero-kicker">CSCC • University of Blida 1</p>
             <h1 className="hero-title">
               Where club ideas become community projects.
@@ -55,17 +73,39 @@ export default async function HomePage({
               Computer Science Community Club. Approved proposals are open for
               member votes and discussion.
             </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <AddIdeaButton label="Share an Idea" />
+              <a href="#proposals" className="btn-secondary">
+                Explore Proposals
+              </a>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
-            <AddIdeaButton label="Propose an Idea" />
-            <Link href="/my-ideas" className="btn-secondary">
-              My Submissions
-            </Link>
+
+          <div className="lg:col-span-5">
+            <div className="hero-visual-card">
+              <p className="text-xs font-semibold uppercase tracking-wider text-brand-blue">
+                How IdeaHub Works
+              </p>
+              <ol className="mt-4 flex flex-col gap-3 text-sm text-foreground">
+                <li className="flex items-start gap-3">
+                  <span className="badge badge-category font-mono">01</span>
+                  <span>Members propose club initiatives and workshops.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="badge badge-category font-mono">02</span>
+                  <span>CSCC admins review and approve proposals.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="badge badge-category font-mono">03</span>
+                  <span>The community votes and discusses top ideas.</span>
+                </li>
+              </ol>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="page-container py-10">
+      <section id="proposals" className="page-container animate-enter py-10">
         <div className="mb-5 flex items-baseline justify-between gap-4">
           <h2 className="section-title">Approved Proposals</h2>
           <span className="font-mono text-xs text-muted">
@@ -118,41 +158,16 @@ export default async function HomePage({
         ) : (
           <div className="idea-list">
             {ideas.map((idea) => (
-              <article key={idea.id} className="idea-row">
-                <div className="min-w-0 flex-1">
-                  <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                    <span className="badge badge-category">
-                      {IDEA_CATEGORY_LABELS[idea.category]}
-                    </span>
-                  </div>
-                  <Link
-                    href={`/ideas/${idea.id}`}
-                    className="group inline-flex items-center gap-1.5 text-lg font-semibold text-primary hover:text-brand-blue"
-                  >
-                    <span>{idea.title}</span>
-                    <ArrowRight className="h-4 w-4 opacity-0 transition-opacity group-hover:opacity-100" />
-                  </Link>
-                  <p className="mt-1.5 line-clamp-2 text-sm text-muted">
-                    {idea.description}
-                  </p>
-                  <div className="idea-meta mt-3">
-                    <span>By {idea.author.name}</span>
-                    <span>•</span>
-                    <span>{new Date(idea.createdAt).toLocaleDateString()}</span>
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 items-center gap-4 text-xs font-medium text-muted">
-                  <span className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1">
-                    <ArrowBigUp className="h-4 w-4 text-brand-blue" />
-                    {idea._count.votes}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1">
-                    <MessageSquare className="h-3.5 w-3.5" />
-                    {idea._count.comments}
-                  </span>
-                </div>
-              </article>
+              <FeedIdeaCard
+                key={idea.id}
+                idea={{
+                  ...idea,
+                  createdAt: idea.createdAt.toISOString(),
+                }}
+                initialVoted={votedIdeaIds.has(idea.id)}
+                currentUserId={currentUserId}
+                isAdmin={isAdmin}
+              />
             ))}
           </div>
         )}

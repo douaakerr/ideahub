@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Lightbulb, Pencil } from "lucide-react";
 import { AddIdeaButton } from "@/components/shared/AddIdeaButton";
 import { DeleteIdeaButton } from "@/components/shared/DeleteIdeaButton";
+import { LinkedAccountsCard } from "@/components/shared/LinkedAccountsCard";
 import { listMyIdeas } from "@/features/ideas/services/idea.service";
 import { IDEA_CATEGORY_LABELS } from "@/features/ideas/types/idea.types";
 import { getSession } from "@/server/auth";
@@ -98,6 +99,8 @@ export default async function MyIdeasPage() {
           ))}
         </div>
       )}
+
+      <LinkedAccountsCard />
     </main>
   );
 }

@@ -26,6 +26,14 @@ export function Navbar() {
   const openIdeaModal = useIdeaModalStore((state) => state.open);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  function handleThemeClick(e: React.MouseEvent<HTMLButtonElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    toggleTheme({
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
+  }
+
   async function handleSignOut() {
     await signOut();
     setMobileOpen(false);
@@ -92,12 +100,12 @@ export function Navbar() {
         <div className="hidden items-center gap-2 md:flex">
           <button
             type="button"
-            onClick={toggleTheme}
+            onClick={handleThemeClick}
             className="nav-icon-btn"
             aria-label="Toggle color theme"
           >
-            <Sun className="hidden h-4 w-4 dark:block" />
-            <Moon className="h-4 w-4 dark:hidden" />
+            <Sun className="hidden h-4 w-4 transition-transform duration-200 dark:block" />
+            <Moon className="h-4 w-4 transition-transform duration-200 dark:hidden" />
           </button>
 
           {isPending ? (
@@ -131,12 +139,12 @@ export function Navbar() {
         <div className="flex items-center gap-2 md:hidden">
           <button
             type="button"
-            onClick={toggleTheme}
+            onClick={handleThemeClick}
             className="nav-icon-btn"
             aria-label="Toggle color theme"
           >
-            <Sun className="hidden h-4 w-4 dark:block" />
-            <Moon className="h-4 w-4 dark:hidden" />
+            <Sun className="hidden h-4 w-4 transition-transform duration-200 dark:block" />
+            <Moon className="h-4 w-4 transition-transform duration-200 dark:hidden" />
           </button>
           <button
             type="button"

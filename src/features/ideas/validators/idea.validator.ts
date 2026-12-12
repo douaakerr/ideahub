@@ -18,6 +18,21 @@ export const listIdeasQuerySchema = z.object({
   category: ideaCategorySchema.optional(),
 });
 
+export const adminIdeasQuerySchema = z.object({
+  status: z.enum(["ALL", "PENDING", "APPROVED", "REJECTED"]).default("PENDING"),
+  page: z.coerce
+    .number()
+    .int("Page must be an integer")
+    .min(1, "Page must be at least 1")
+    .default(1),
+  limit: z.coerce
+    .number()
+    .int("Limit must be an integer")
+    .min(1, "Limit must be at least 1")
+    .max(50, "Limit must be at most 50")
+    .default(10),
+});
+
 export const createIdeaSchema = z.object({
   title: z
     .string()

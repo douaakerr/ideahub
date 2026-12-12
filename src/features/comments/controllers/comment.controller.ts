@@ -13,13 +13,21 @@ import {
 } from "../validators/comment.validator";
 
 
-export async function handleListComments(ideaId: string) {
+export async function handleListComments(request: Request, ideaId: string) {
   const session = await getSession();
   const viewer = session
     ? { id: session.user.id, role: session.user.role ?? "MEMBER" }
     : null;
 
-  const result = await listIdeaComments(ideaId, viewer);
+  const { searchParams } = new URL(request.url);
+  const page = Number(searchParams.get("page") ?? 1);
+  const limit = Number(searchParams.get("limit") ?? 20);
+
+  if (!Number.isInteger(page) || page < 1 || page > 1000 || !Number.isInteger(limit) || limit < 1 || limit > 50) {
+    return NextResponse.json({ error: "Invalid pagination parameters" }, { status: 400 });
+  }
+
+  const result = await listIdeaComments(ideaId, viewer, page, limit);
 
   if (result.status === "not_found") {
     return NextResponse.json({ error: "Idea not found" }, { status: 404 });
@@ -30,7 +38,7 @@ export async function handleListComments(ideaId: string) {
     );
   }
 
-  return NextResponse.json({ comments: result.comments });
+  return NextResponse.json({ comments: result.comments, pagination: result.pagination });
 }
 
 export async function handleCreateComment(request: Request, ideaId: string) {

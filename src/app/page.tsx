@@ -35,7 +35,7 @@ export default async function HomePage({
 }) {
   const { page: rawPage, category: rawCategory } = await searchParams;
   const parsedPage = Number(rawPage);
-  const page = Number.isInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
+  const page = Number.isInteger(parsedPage) && parsedPage >= 1 && parsedPage <= 1000 ? parsedPage : 1;
   const activeCategory = isValidCategory(rawCategory) ? rawCategory : undefined;
 
   const [session, { data: ideas, pagination }] = await Promise.all([

@@ -1,0 +1,159 @@
+import { NextResponse } from "next/server";
+import {
+  forbiddenResponse,
+  getSession,
+  requireAdmin,
+  requireAuth,
+} from "@/server/auth";
+import {
+  createIdea,
+  deleteIdea,
+  getIdeaById,
+  listMyIdeas,
+  listPublicIdeas,
+  moderateIdea,
+  updateIdea,
+} from "../services/idea.service";
+import {
+  createIdeaSchema,
+  moderateIdeaSchema,
+  updateIdeaSchema,
+} from "../validators/idea.validator";
+
+async function parseJsonBody(request: Request) {
+  try {
+    return { data: await request.json(), error: null };
+  } catch {
+    return {
+      data: null,
+      error: NextResponse.json(
+        { error: "Invalid JSON request body" },
+        { status: 400 }
+      ),
+    };
+  }
+}
+
+export async function handleListIdeas(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const scope = searchParams.get("scope");
+
+  if (scope === "mine") {
+    const { session, error } = await requireAuth();
+    if (error) return error;
+    const ideas = await listMyIdeas(session.user.id);
+    return NextResponse.json({ ideas });
+  }
+
+  const ideas = await listPublicIdeas();
+  return NextResponse.json({ ideas });
+}
+
+export async function handleCreateIdea(request: Request) {
+  const { session, error: authError } = await requireAuth();
+  if (authError) return authError;
+
+  const { data: body, error: jsonError } = await parseJsonBody(request);
+  if (jsonError) return jsonError;
+
+  const parsed = createIdeaSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
+      { status: 400 }
+    );
+  }
+
+  const idea = await createIdea(session.user.id, parsed.data);
+  return NextResponse.json({ idea }, { status: 201 });
+}
+
+export async function handleGetIdea(id: string) {
+  const session = await getSession();
+  const viewer = session
+    ? { id: session.user.id, role: session.user.role ?? "MEMBER" }
+    : null;
+
+  const result = await getIdeaById(id, viewer);
+  if (result.status === "not_found") {
+    return NextResponse.json({ error: "Idea not found" }, { status: 404 });
+  }
+  if (result.status === "forbidden") {
+    return forbiddenResponse("You do not have permission to view this idea");
+  }
+
+  return NextResponse.json({ idea: result.idea });
+}
+
+export async function handleUpdateIdea(request: Request, id: string) {
+  const { session, error: authError } = await requireAuth();
+  if (authError) return authError;
+
+  const { data: body, error: jsonError } = await parseJsonBody(request);
+  if (jsonError) return jsonError;
+
+  const parsed = updateIdeaSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
+      { status: 400 }
+    );
+  }
+
+  const result = await updateIdea(
+    id,
+    { id: session.user.id, role: session.user.role ?? "MEMBER" },
+    parsed.data
+  );
+
+  if (result.status === "not_found") {
+    return NextResponse.json({ error: "Idea not found" }, { status: 404 });
+  }
+  if (result.status === "forbidden") {
+    return forbiddenResponse("You can only edit your own ideas");
+  }
+
+  return NextResponse.json({ idea: result.idea });
+}
+
+export async function handleDeleteIdea(id: string) {
+  const { session, error: authError } = await requireAuth();
+  if (authError) return authError;
+
+  const result = await deleteIdea(id, {
+    id: session.user.id,
+    role: session.user.role ?? "MEMBER",
+  });
+
+  if (result.status === "not_found") {
+    return NextResponse.json({ error: "Idea not found" }, { status: 404 });
+  }
+  if (result.status === "forbidden") {
+    return forbiddenResponse("You can only delete your own ideas");
+  }
+
+  return NextResponse.json({ deleted: true });
+}
+
+export async function handleModerateIdea(request: Request, id: string) {
+  const { error: adminError } = await requireAdmin();
+  if (adminError) return adminError;
+
+  const { data: body, error: jsonError } = await parseJsonBody(request);
+  if (jsonError) return jsonError;
+
+  const parsed = moderateIdeaSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
+      { status: 400 }
+    );
+  }
+
+  const result = await moderateIdea(id, parsed.data);
+  if (result.status === "not_found") {
+    return NextResponse.json({ error: "Idea not found" }, { status: 404 });
+  }
+
+  return NextResponse.json({ idea: result.idea });
+}

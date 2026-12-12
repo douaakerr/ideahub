@@ -52,7 +52,7 @@ export default async function AdminPage({
   const { status: rawStatus, page: rawPage } = await searchParams;
   const activeStatus = parseStatus(rawStatus);
   const parsedPage = Number(rawPage);
-  const page = Number.isInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1;
+  const page = Number.isInteger(parsedPage) && parsedPage >= 1 && parsedPage <= 1000 ? parsedPage : 1;
 
   const { data: ideas, counts, pagination } = await listAdminIdeas(
     page,

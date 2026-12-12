@@ -8,6 +8,7 @@ export const listIdeasQuerySchema = z.object({
     .number()
     .int("Page must be an integer")
     .min(1, "Page must be at least 1")
+    .max(1000, "Page must be at most 1000")
     .default(1),
   limit: z.coerce
     .number()
@@ -24,6 +25,7 @@ export const adminIdeasQuerySchema = z.object({
     .number()
     .int("Page must be an integer")
     .min(1, "Page must be at least 1")
+    .max(1000, "Page must be at most 1000")
     .default(1),
   limit: z.coerce
     .number()

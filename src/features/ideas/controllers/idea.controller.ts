@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { parseJsonBody } from "@/server/http/request";
+import { enforceRateLimit, rateLimitResponse } from "@/server/security/rate-limit";
 import {
   forbiddenResponse,
   getSession,
@@ -23,19 +25,6 @@ import {
   updateIdeaSchema,
 } from "../validators/idea.validator";
 
-async function parseJsonBody(request: Request) {
-  try {
-    return { data: await request.json(), error: null };
-  } catch {
-    return {
-      data: null,
-      error: NextResponse.json(
-        { error: "Invalid JSON request body" },
-        { status: 400 }
-      ),
-    };
-  }
-}
 
 export async function handleListIdeas(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -73,6 +62,8 @@ export async function handleListIdeas(request: Request) {
 export async function handleCreateIdea(request: Request) {
   const { session, error: authError } = await requireAuth();
   if (authError) return authError;
+  const rate = await enforceRateLimit(`idea:create:${session.user.id}`, 5);
+  if (!rate.allowed) return rateLimitResponse(rate.resetAt, "You are submitting ideas too quickly.");
 
   const { data: body, error: jsonError } = await parseJsonBody(request);
   if (jsonError) return jsonError;
@@ -109,6 +100,8 @@ export async function handleGetIdea(id: string) {
 export async function handleUpdateIdea(request: Request, id: string) {
   const { session, error: authError } = await requireAuth();
   if (authError) return authError;
+  const rate = await enforceRateLimit(`idea:update:${session.user.id}`, 15);
+  if (!rate.allowed) return rateLimitResponse(rate.resetAt);
 
   const { data: body, error: jsonError } = await parseJsonBody(request);
   if (jsonError) return jsonError;
@@ -140,6 +133,8 @@ export async function handleUpdateIdea(request: Request, id: string) {
 export async function handleDeleteIdea(id: string) {
   const { session, error: authError } = await requireAuth();
   if (authError) return authError;
+  const rate = await enforceRateLimit(`idea:delete:${session.user.id}`, 10);
+  if (!rate.allowed) return rateLimitResponse(rate.resetAt);
 
   const result = await deleteIdea(id, {
     id: session.user.id,
@@ -157,8 +152,10 @@ export async function handleDeleteIdea(id: string) {
 }
 
 export async function handleModerateIdea(request: Request, id: string) {
-  const { error: adminError } = await requireAdmin();
+  const { session: adminSession, error: adminError } = await requireAdmin();
   if (adminError) return adminError;
+  const rate = await enforceRateLimit(`idea:moderate:${adminSession.user.id}`, 30);
+  if (!rate.allowed) return rateLimitResponse(rate.resetAt);
 
   const { data: body, error: jsonError } = await parseJsonBody(request);
   if (jsonError) return jsonError;

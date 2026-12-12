@@ -56,7 +56,8 @@ export const auth = betterAuth({
   trustedOrigins: [baseUrl],
   rateLimit: {
     enabled: true,
-    storage: "memory",
+    storage: "database",
+    modelName: "rateLimit",
     window: 60,
     max: 100,
     customRules: {

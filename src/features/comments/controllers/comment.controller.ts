@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { parseJsonBody } from "@/server/http/request";
+import { enforceRateLimit, rateLimitResponse } from "@/server/security/rate-limit";
 import { forbiddenResponse, getSession, requireAuth } from "@/server/auth";
 import {
   createComment,
@@ -11,27 +13,22 @@ import {
   updateCommentSchema,
 } from "../validators/comment.validator";
 
-async function parseJsonBody(request: Request) {
-  try {
-    return { data: await request.json(), error: null };
-  } catch {
-    return {
-      data: null,
-      error: NextResponse.json(
-        { error: "Invalid JSON request body" },
-        { status: 400 }
-      ),
-    };
-  }
-}
 
-export async function handleListComments(ideaId: string) {
+export async function handleListComments(request: Request, ideaId: string) {
   const session = await getSession();
   const viewer = session
     ? { id: session.user.id, role: session.user.role ?? "MEMBER" }
     : null;
 
-  const result = await listIdeaComments(ideaId, viewer);
+  const { searchParams } = new URL(request.url);
+  const page = Number(searchParams.get("page") ?? 1);
+  const limit = Number(searchParams.get("limit") ?? 20);
+
+  if (!Number.isInteger(page) || page < 1 || page > 1000 || !Number.isInteger(limit) || limit < 1 || limit > 50) {
+    return NextResponse.json({ error: "Invalid pagination parameters" }, { status: 400 });
+  }
+
+  const result = await listIdeaComments(ideaId, viewer, page, limit);
 
   if (result.status === "not_found") {
     return NextResponse.json({ error: "Idea not found" }, { status: 404 });
@@ -42,12 +39,14 @@ export async function handleListComments(ideaId: string) {
     );
   }
 
-  return NextResponse.json({ comments: result.comments });
+  return NextResponse.json({ comments: result.comments, pagination: result.pagination });
 }
 
 export async function handleCreateComment(request: Request, ideaId: string) {
   const { session, error: authError } = await requireAuth();
   if (authError) return authError;
+  const rate = await enforceRateLimit(`comment:create:${session.user.id}`, 10);
+  if (!rate.allowed) return rateLimitResponse(rate.resetAt, "You are posting comments too quickly.");
 
   const { data: body, error: jsonError } = await parseJsonBody(request);
   if (jsonError) return jsonError;
@@ -82,6 +81,8 @@ export async function handleCreateComment(request: Request, ideaId: string) {
 export async function handleUpdateComment(request: Request, commentId: string) {
   const { session, error: authError } = await requireAuth();
   if (authError) return authError;
+  const rate = await enforceRateLimit(`comment:update:${session.user.id}`, 20);
+  if (!rate.allowed) return rateLimitResponse(rate.resetAt);
 
   const { data: body, error: jsonError } = await parseJsonBody(request);
   if (jsonError) return jsonError;
@@ -113,6 +114,8 @@ export async function handleUpdateComment(request: Request, commentId: string) {
 export async function handleDeleteComment(commentId: string) {
   const { session, error: authError } = await requireAuth();
   if (authError) return authError;
+  const rate = await enforceRateLimit(`comment:delete:${session.user.id}`, 20);
+  if (!rate.allowed) return rateLimitResponse(rate.resetAt);
 
   const result = await deleteComment(commentId, {
     id: session.user.id,

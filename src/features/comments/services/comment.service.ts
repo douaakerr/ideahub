@@ -18,7 +18,9 @@ const commentSelect = {
 
 export async function listIdeaComments(
   ideaId: string,
-  viewer?: CommentViewer | null
+  viewer?: CommentViewer | null,
+  page = 1,
+  limit = 20
 ) {
   const idea = await prisma.idea.findUnique({
     where: { id: ideaId },
@@ -26,23 +28,32 @@ export async function listIdeaComments(
   });
 
   if (!idea) {
-    return { status: "not_found" as const, comments: [] };
+    return { status: "not_found" as const, comments: [], pagination: { page, limit, total: 0, hasMore: false } };
   }
 
   const isOwnerOrAdmin =
     viewer && (idea.authorId === viewer.id || viewer.role === "ADMIN");
 
   if (idea.status !== "APPROVED" && !isOwnerOrAdmin) {
-    return { status: "forbidden" as const, comments: [] };
+    return { status: "forbidden" as const, comments: [], pagination: { page, limit, total: 0, hasMore: false } };
   }
 
-  const comments = await prisma.comment.findMany({
-    where: { ideaId },
-    orderBy: { createdAt: "asc" },
-    select: commentSelect,
-  });
+  const [comments, total] = await Promise.all([
+    prisma.comment.findMany({
+      where: { ideaId },
+      orderBy: { createdAt: "asc" },
+      skip: (page - 1) * limit,
+      take: limit,
+      select: commentSelect,
+    }),
+    prisma.comment.count({ where: { ideaId } }),
+  ]);
 
-  return { status: "ok" as const, comments };
+  return {
+    status: "ok" as const,
+    comments,
+    pagination: { page, limit, total, hasMore: page * limit < total },
+  };
 }
 
 export async function createComment(

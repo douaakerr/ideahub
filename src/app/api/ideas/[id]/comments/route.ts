@@ -4,11 +4,11 @@ import {
 } from "@/features/comments/controllers/comment.controller";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  return handleListComments(id);
+  return handleListComments(request, id);
 }
 
 export async function POST(

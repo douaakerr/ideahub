@@ -25,6 +25,7 @@ export function CommentsModal({
   onCountChange,
 }: CommentsModalProps) {
   const [comments, setComments] = useState<CommentItem[]>([]);
+  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -49,7 +50,7 @@ export function CommentsModal({
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(`/api/ideas/${ideaId}/comments`);
+        const res = await fetch(`/api/ideas/${ideaId}/comments?page=1&limit=20`);
         const data = await res.json();
         if (!active) return;
         if (!res.ok) {
@@ -57,6 +58,7 @@ export function CommentsModal({
           return;
         }
         setComments(data.comments ?? []);
+        setHasMore(Boolean(data.pagination?.hasMore));
       } catch {
         if (active) setError("Network error while loading comments.");
       } finally {
@@ -114,6 +116,7 @@ export function CommentsModal({
             currentUserId={currentUserId}
             isAdmin={isAdmin}
             initialComments={comments}
+            initialHasMore={hasMore}
             onCountChange={onCountChange}
           />
         )}

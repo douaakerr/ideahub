@@ -28,14 +28,14 @@ export async function listIdeaComments(
   });
 
   if (!idea) {
-    return { status: "not_found" as const, comments: [] };
+    return { status: "not_found" as const, comments: [], pagination: { page, limit, total: 0, hasMore: false } };
   }
 
   const isOwnerOrAdmin =
     viewer && (idea.authorId === viewer.id || viewer.role === "ADMIN");
 
   if (idea.status !== "APPROVED" && !isOwnerOrAdmin) {
-    return { status: "forbidden" as const, comments: [] };
+    return { status: "forbidden" as const, comments: [], pagination: { page, limit, total: 0, hasMore: false } };
   }
 
   const [comments, total] = await Promise.all([

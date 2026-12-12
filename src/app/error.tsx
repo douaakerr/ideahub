@@ -1,5 +1,7 @@
 "use client";
 
+import { AlertCircle, RotateCcw } from "lucide-react";
+
 export default function Error({
   reset,
 }: {
@@ -7,17 +9,20 @@ export default function Error({
   reset: () => void;
 }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 p-6 text-center">
-      <h2 className="text-lg font-semibold text-primary">
-        Something went wrong
-      </h2>
-      <button
-        type="button"
-        onClick={reset}
-        className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-surface transition-subtle hover:opacity-90"
-      >
-        Try again
-      </button>
-    </div>
+    <main className="page-container flex flex-1 items-center justify-center py-16">
+      <div className="empty-state max-w-md">
+        <AlertCircle className="h-8 w-8 text-error" />
+        <h2 className="mt-3 text-lg font-semibold text-primary">
+          Something went wrong
+        </h2>
+        <p className="mt-1 text-sm text-muted">
+          An unexpected error occurred while loading this page.
+        </p>
+        <button type="button" onClick={reset} className="btn-primary mt-5">
+          <RotateCcw className="h-4 w-4" />
+          Try again
+        </button>
+      </div>
+    </main>
   );
 }

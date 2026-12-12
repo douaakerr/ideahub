@@ -165,11 +165,28 @@ export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
 }
 
+export type EnumIdeaCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.IdeaCategory | Prisma.EnumIdeaCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.IdeaCategory[] | Prisma.ListEnumIdeaCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.IdeaCategory[] | Prisma.ListEnumIdeaCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumIdeaCategoryFilter<$PrismaModel> | $Enums.IdeaCategory
+}
+
 export type EnumIdeaStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.IdeaStatus | Prisma.EnumIdeaStatusFieldRefInput<$PrismaModel>
   in?: $Enums.IdeaStatus[] | Prisma.ListEnumIdeaStatusFieldRefInput<$PrismaModel>
   notIn?: $Enums.IdeaStatus[] | Prisma.ListEnumIdeaStatusFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumIdeaStatusFilter<$PrismaModel> | $Enums.IdeaStatus
+}
+
+export type EnumIdeaCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.IdeaCategory | Prisma.EnumIdeaCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.IdeaCategory[] | Prisma.ListEnumIdeaCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.IdeaCategory[] | Prisma.ListEnumIdeaCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumIdeaCategoryWithAggregatesFilter<$PrismaModel> | $Enums.IdeaCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumIdeaCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumIdeaCategoryFilter<$PrismaModel>
 }
 
 export type EnumIdeaStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -346,11 +363,28 @@ export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeNullableFilter<$PrismaModel>
 }
 
+export type NestedEnumIdeaCategoryFilter<$PrismaModel = never> = {
+  equals?: $Enums.IdeaCategory | Prisma.EnumIdeaCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.IdeaCategory[] | Prisma.ListEnumIdeaCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.IdeaCategory[] | Prisma.ListEnumIdeaCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumIdeaCategoryFilter<$PrismaModel> | $Enums.IdeaCategory
+}
+
 export type NestedEnumIdeaStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.IdeaStatus | Prisma.EnumIdeaStatusFieldRefInput<$PrismaModel>
   in?: $Enums.IdeaStatus[] | Prisma.ListEnumIdeaStatusFieldRefInput<$PrismaModel>
   notIn?: $Enums.IdeaStatus[] | Prisma.ListEnumIdeaStatusFieldRefInput<$PrismaModel>
   not?: Prisma.NestedEnumIdeaStatusFilter<$PrismaModel> | $Enums.IdeaStatus
+}
+
+export type NestedEnumIdeaCategoryWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.IdeaCategory | Prisma.EnumIdeaCategoryFieldRefInput<$PrismaModel>
+  in?: $Enums.IdeaCategory[] | Prisma.ListEnumIdeaCategoryFieldRefInput<$PrismaModel>
+  notIn?: $Enums.IdeaCategory[] | Prisma.ListEnumIdeaCategoryFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumIdeaCategoryWithAggregatesFilter<$PrismaModel> | $Enums.IdeaCategory
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumIdeaCategoryFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumIdeaCategoryFilter<$PrismaModel>
 }
 
 export type NestedEnumIdeaStatusWithAggregatesFilter<$PrismaModel = never> = {

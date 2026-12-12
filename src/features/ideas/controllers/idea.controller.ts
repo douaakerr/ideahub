@@ -9,12 +9,14 @@ import {
   createIdea,
   deleteIdea,
   getIdeaById,
+  listAdminIdeas,
   listMyIdeas,
   listPublicIdeas,
   moderateIdea,
   updateIdea,
 } from "../services/idea.service";
 import {
+  adminIdeasQuerySchema,
   createIdeaSchema,
   listIdeasQuerySchema,
   moderateIdeaSchema,
@@ -42,19 +44,20 @@ export async function handleListIdeas(request: Request) {
   const parsedQuery = listIdeasQuerySchema.safeParse({
     page: searchParams.get("page") ?? undefined,
     limit: searchParams.get("limit") ?? undefined,
+    category: searchParams.get("category") ?? undefined,
   });
 
   if (!parsedQuery.success) {
     return NextResponse.json(
       {
-        error: "Invalid pagination parameters",
+        error: "Invalid query parameters",
         details: parsedQuery.error.flatten().fieldErrors,
       },
       { status: 400 }
     );
   }
 
-  const { page, limit } = parsedQuery.data;
+  const { page, limit, category } = parsedQuery.data;
 
   if (scope === "mine") {
     const { session, error } = await requireAuth();
@@ -63,7 +66,7 @@ export async function handleListIdeas(request: Request) {
     return NextResponse.json(result);
   }
 
-  const result = await listPublicIdeas(page, limit);
+  const result = await listPublicIdeas(page, limit, category);
   return NextResponse.json(result);
 }
 
@@ -174,4 +177,30 @@ export async function handleModerateIdea(request: Request, id: string) {
   }
 
   return NextResponse.json({ idea: result.idea });
+}
+
+export async function handleListAdminIdeas(request: Request) {
+  const { error: adminError } = await requireAdmin();
+  if (adminError) return adminError;
+
+  const { searchParams } = new URL(request.url);
+  const parsed = adminIdeasQuerySchema.safeParse({
+    status: searchParams.get("status") ?? undefined,
+    page: searchParams.get("page") ?? undefined,
+    limit: searchParams.get("limit") ?? undefined,
+  });
+
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        error: "Invalid admin query parameters",
+        details: parsed.error.flatten().fieldErrors,
+      },
+      { status: 400 }
+    );
+  }
+
+  const { status, page, limit } = parsed.data;
+  const result = await listAdminIdeas(page, limit, status);
+  return NextResponse.json(result);
 }

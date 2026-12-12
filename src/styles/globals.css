@@ -30,6 +30,20 @@
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.dark {
+  --primary: #649CF9;
+  --brand-blue: #649CF9;
+  --background: #0B1220;
+  --surface: #111A2E;
+  --foreground: #E6EDF7;
+  --muted: #94A3B8;
+  --border: #1E293B;
+  --disabled-bg: #1E293B;
+  --disabled-fg: #64748B;
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.25);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.35);
+}
+
 @theme inline {
   --color-primary: var(--primary);
   --color-brand-blue: var(--brand-blue);
@@ -119,5 +133,224 @@
 
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors duration-150 hover:border-brand-blue/50 hover:bg-background disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-fg;
+  }
+
+  .nav-header {
+    @apply sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur-sm;
+  }
+
+  .nav-inner {
+    @apply mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8;
+  }
+
+  .nav-brand {
+    @apply flex items-center gap-3 text-base font-semibold tracking-tight text-primary;
+  }
+
+  .nav-link {
+    @apply inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-muted transition-colors duration-150 hover:bg-background hover:text-primary;
+  }
+
+  .nav-link-active {
+    @apply bg-background text-primary;
+  }
+
+  .nav-icon-btn {
+    @apply inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-surface text-muted transition-colors duration-150 hover:border-brand-blue/50 hover:text-primary;
+  }
+
+  .nav-mobile-menu {
+    @apply border-t border-border bg-surface px-4 py-4 md:hidden;
+  }
+
+  /* Footer */
+  .site-footer {
+    @apply mt-auto border-t border-border bg-surface py-8;
+  }
+
+  .footer-inner {
+    @apply mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8;
+  }
+
+  /* Auth & Forms */
+  .auth-shell {
+    @apply mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-12;
+  }
+
+  .auth-card {
+    @apply rounded-xl border border-border bg-surface p-6 shadow-md sm:p-8;
+  }
+
+  .form-group {
+    @apply flex flex-col gap-1.5;
+  }
+
+  .form-label {
+    @apply text-sm font-medium text-foreground;
+  }
+
+  .form-input {
+    @apply w-full rounded-md border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted transition-colors duration-150 focus:border-brand-blue focus:outline-none;
+  }
+
+  .form-textarea {
+    @apply min-h-32 w-full rounded-md border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted transition-colors duration-150 focus:border-brand-blue focus:outline-none;
+  }
+
+  .form-error {
+    @apply rounded-md border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm text-error;
+  }
+
+  .password-wrap {
+    @apply relative flex items-center;
+  }
+
+  .password-toggle {
+    @apply absolute right-2.5 inline-flex h-7 w-7 items-center justify-center rounded text-muted transition-colors hover:text-primary;
+  }
+
+  /* Badges */
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .badge-pending {
+    @apply bg-warning/10 text-warning;
+  }
+
+  .badge-approved {
+    @apply bg-success/10 text-success;
+  }
+
+  .badge-rejected {
+    @apply bg-error/10 text-error;
+  }
+
+  .badge-category {
+    @apply border border-border bg-background text-primary;
+  }
+
+  .filter-bar {
+    @apply mb-6 flex flex-wrap items-center gap-2;
+  }
+
+  .filter-pill {
+    @apply inline-flex items-center rounded-full border border-border bg-surface px-3.5 py-1.5 text-xs font-medium text-muted transition-colors duration-150 hover:border-brand-blue/50 hover:text-primary;
+  }
+
+  .filter-pill-active {
+    @apply border-primary bg-primary text-surface hover:border-primary hover:text-surface;
+  }
+
+  /* Editorial Hero & Feed */
+  .hero-band {
+    @apply relative overflow-hidden border-b border-border bg-surface py-14 sm:py-20;
+    background-image: radial-gradient(var(--border) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .hero-grid {
+    @apply relative mx-auto grid w-full max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8;
+  }
+
+  .hero-kicker {
+    @apply inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-brand-blue;
+  }
+
+  .hero-title {
+    @apply mt-3 text-3xl font-bold tracking-tight text-primary sm:text-5xl;
+  }
+
+  .hero-subtitle {
+    @apply mt-4 max-w-xl text-base leading-relaxed text-muted;
+  }
+
+  .hero-visual-card {
+    @apply rounded-2xl border border-border bg-background/85 p-6 shadow-md backdrop-blur-sm;
+  }
+
+  .idea-list {
+    @apply flex flex-col gap-4;
+  }
+
+  .idea-row {
+    @apply flex flex-col gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-blue/40 hover:shadow-md sm:flex-row sm:items-start sm:justify-between sm:p-6;
+  }
+
+  .idea-meta {
+    @apply flex flex-wrap items-center gap-3 text-xs text-muted;
+  }
+
+  .empty-state {
+    @apply flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-surface px-6 py-14 text-center;
+  }
+
+  .rejection-box {
+    @apply mt-3 rounded-md border border-error/25 bg-error/5 px-3.5 py-2.5 text-sm text-error;
+  }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    @apply fixed inset-0 z-50 flex items-center justify-center bg-foreground/45 p-4 backdrop-blur-[2px];
+  }
+
+  .modal-panel {
+    @apply relative w-full max-w-lg rounded-xl border border-border bg-surface p-6 shadow-md sm:p-7;
+  }
+
+  .modal-header {
+    @apply flex items-start justify-between gap-4;
+  }
+
+  .modal-close-btn {
+    @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-background hover:text-primary;
+  }
+
+  .toast-success {
+    @apply fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-lg border border-success/30 bg-surface px-4 py-3 text-sm font-medium text-success shadow-md;
+  }
+
+  /* Social Auth */
+  .oauth-btn {
+    @apply inline-flex w-full items-center justify-center gap-2.5 rounded-md border border-border bg-surface px-4 py-2.5 text-sm font-medium text-foreground transition-colors duration-150 hover:border-brand-blue/50 hover:bg-background disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .auth-divider {
+    @apply my-5 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-muted;
+  }
+
+  .auth-divider-line {
+    @apply h-px flex-1 bg-border;
+  }
+
+  .animate-enter {
+    animation: fadeSlideUp 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* View Transitions circular theme reveal */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-enter,
+  .idea-row {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
   }
 }

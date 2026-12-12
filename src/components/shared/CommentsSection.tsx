@@ -1,0 +1,242 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { MessageSquare, Pencil, Send, Trash2 } from "lucide-react";
+
+export interface CommentItem {
+  id: string;
+  content: string;
+  authorId: string;
+  createdAt: string;
+  author: {
+    id: string;
+    name: string;
+  };
+}
+
+interface CommentsSectionProps {
+  ideaId: string;
+  isApproved: boolean;
+  currentUserId: string | null;
+  isAdmin: boolean;
+  initialComments: CommentItem[];
+  onCountChange?: (count: number) => void;
+}
+
+export function CommentsSection({
+  ideaId,
+  isApproved,
+  currentUserId,
+  isAdmin,
+  initialComments,
+  onCountChange,
+}: CommentsSectionProps) {
+  const [comments, setComments] = useState<CommentItem[]>(initialComments);
+  const [content, setContent] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editContent, setEditContent] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    if (!content.trim()) return;
+    setError(null);
+    setSubmitting(true);
+
+    try {
+      const res = await fetch(`/api/ideas/${ideaId}/comments`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: content.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to post comment");
+        return;
+      }
+      const nextComments = [
+        ...comments,
+        {
+          ...data.comment,
+          createdAt: new Date(data.comment.createdAt).toISOString(),
+        },
+      ];
+      setComments(nextComments);
+      onCountChange?.(nextComments.length);
+      setContent("");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleUpdate(commentId: string) {
+    if (!editContent.trim()) return;
+    setError(null);
+    const res = await fetch(`/api/comments/${commentId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content: editContent.trim() }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error ?? "Failed to update comment");
+      return;
+    }
+    setComments((prev) =>
+      prev.map((c) =>
+        c.id === commentId ? { ...c, content: data.comment.content } : c
+      )
+    );
+    setEditingId(null);
+    setEditContent("");
+  }
+
+  async function handleDelete(commentId: string) {
+    if (!window.confirm("Delete this comment?")) return;
+    setError(null);
+    const res = await fetch(`/api/comments/${commentId}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.error ?? "Failed to delete comment");
+      return;
+    }
+    const nextComments = comments.filter((c) => c.id !== commentId);
+    setComments(nextComments);
+    onCountChange?.(nextComments.length);
+  }
+
+  return (
+    <section className="mt-10 border-t border-border pt-8">
+      <div className="flex items-center gap-2">
+        <MessageSquare className="h-5 w-5 text-primary" />
+        <h2 className="text-lg font-semibold text-primary">
+          Discussion ({comments.length})
+        </h2>
+      </div>
+
+      {error && <div className="form-error mt-4">{error}</div>}
+
+      {isApproved ? (
+        currentUserId ? (
+          <form onSubmit={handleCreate} className="mt-4 flex flex-col gap-3">
+            <textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Share constructive feedback or technical thoughts..."
+              required
+              className="form-textarea min-h-24"
+            />
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="btn-primary"
+              >
+                <Send className="h-4 w-4" />
+                {submitting ? "Posting..." : "Post comment"}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <p className="mt-4 text-sm text-muted">
+            <Link href="/login" className="font-medium text-brand-blue hover:underline">
+              Sign in
+            </Link>{" "}
+            to join the discussion.
+          </p>
+        )
+      ) : (
+        <p className="mt-4 text-sm text-muted">
+          Comments are only open on approved ideas.
+        </p>
+      )}
+
+      <div className="mt-6 flex flex-col gap-3">
+        {comments.length === 0 ? (
+          <p className="text-sm text-muted">No comments yet.</p>
+        ) : (
+          comments.map((comment) => {
+            const isOwner = currentUserId === comment.authorId;
+            const canDelete = isOwner || isAdmin;
+            const isEditing = editingId === comment.id;
+
+            return (
+              <div key={comment.id} className="card">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-medium text-primary">
+                    {comment.author.name}
+                  </span>
+                  <span className="text-xs text-muted">
+                    {new Date(comment.createdAt).toLocaleDateString()}
+                  </span>
+                </div>
+
+                {isEditing ? (
+                  <div className="mt-3 flex flex-col gap-2">
+                    <textarea
+                      value={editContent}
+                      onChange={(e) => setEditContent(e.target.value)}
+                      className="form-textarea min-h-20"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="btn-secondary"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleUpdate(comment.id)}
+                        className="btn-primary"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="mt-2 whitespace-pre-wrap text-sm text-foreground">
+                    {comment.content}
+                  </p>
+                )}
+
+                {!isEditing && (isOwner || canDelete) && (
+                  <div className="mt-3 flex items-center gap-3 text-xs">
+                    {isOwner && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingId(comment.id);
+                          setEditContent(comment.content);
+                        }}
+                        className="inline-flex items-center gap-1 text-muted hover:text-primary"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                        Edit
+                      </button>
+                    )}
+                    {canDelete && (
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(comment.id)}
+                        className="inline-flex items-center gap-1 text-muted hover:text-error"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+    </section>
+  );
+}

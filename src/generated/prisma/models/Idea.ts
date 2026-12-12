@@ -28,6 +28,7 @@ export type IdeaMinAggregateOutputType = {
   id: string | null
   title: string | null
   description: string | null
+  category: $Enums.IdeaCategory | null
   status: $Enums.IdeaStatus | null
   rejectionReason: string | null
   authorId: string | null
@@ -39,6 +40,7 @@ export type IdeaMaxAggregateOutputType = {
   id: string | null
   title: string | null
   description: string | null
+  category: $Enums.IdeaCategory | null
   status: $Enums.IdeaStatus | null
   rejectionReason: string | null
   authorId: string | null
@@ -50,6 +52,7 @@ export type IdeaCountAggregateOutputType = {
   id: number
   title: number
   description: number
+  category: number
   status: number
   rejectionReason: number
   authorId: number
@@ -63,6 +66,7 @@ export type IdeaMinAggregateInputType = {
   id?: true
   title?: true
   description?: true
+  category?: true
   status?: true
   rejectionReason?: true
   authorId?: true
@@ -74,6 +78,7 @@ export type IdeaMaxAggregateInputType = {
   id?: true
   title?: true
   description?: true
+  category?: true
   status?: true
   rejectionReason?: true
   authorId?: true
@@ -85,6 +90,7 @@ export type IdeaCountAggregateInputType = {
   id?: true
   title?: true
   description?: true
+  category?: true
   status?: true
   rejectionReason?: true
   authorId?: true
@@ -169,6 +175,7 @@ export type IdeaGroupByOutputType = {
   id: string
   title: string
   description: string
+  category: $Enums.IdeaCategory
   status: $Enums.IdeaStatus
   rejectionReason: string | null
   authorId: string
@@ -201,6 +208,7 @@ export type IdeaWhereInput = {
   id?: Prisma.StringFilter<"Idea"> | string
   title?: Prisma.StringFilter<"Idea"> | string
   description?: Prisma.StringFilter<"Idea"> | string
+  category?: Prisma.EnumIdeaCategoryFilter<"Idea"> | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFilter<"Idea"> | $Enums.IdeaStatus
   rejectionReason?: Prisma.StringNullableFilter<"Idea"> | string | null
   authorId?: Prisma.StringFilter<"Idea"> | string
@@ -215,6 +223,7 @@ export type IdeaOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   authorId?: Prisma.SortOrder
@@ -232,6 +241,7 @@ export type IdeaWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.IdeaWhereInput | Prisma.IdeaWhereInput[]
   title?: Prisma.StringFilter<"Idea"> | string
   description?: Prisma.StringFilter<"Idea"> | string
+  category?: Prisma.EnumIdeaCategoryFilter<"Idea"> | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFilter<"Idea"> | $Enums.IdeaStatus
   rejectionReason?: Prisma.StringNullableFilter<"Idea"> | string | null
   authorId?: Prisma.StringFilter<"Idea"> | string
@@ -246,6 +256,7 @@ export type IdeaOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrderInput | Prisma.SortOrder
   authorId?: Prisma.SortOrder
@@ -263,6 +274,7 @@ export type IdeaScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Idea"> | string
   title?: Prisma.StringWithAggregatesFilter<"Idea"> | string
   description?: Prisma.StringWithAggregatesFilter<"Idea"> | string
+  category?: Prisma.EnumIdeaCategoryWithAggregatesFilter<"Idea"> | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusWithAggregatesFilter<"Idea"> | $Enums.IdeaStatus
   rejectionReason?: Prisma.StringNullableWithAggregatesFilter<"Idea"> | string | null
   authorId?: Prisma.StringWithAggregatesFilter<"Idea"> | string
@@ -274,6 +286,7 @@ export type IdeaCreateInput = {
   id?: string
   title: string
   description: string
+  category?: $Enums.IdeaCategory
   status?: $Enums.IdeaStatus
   rejectionReason?: string | null
   createdAt?: Date | string
@@ -287,6 +300,7 @@ export type IdeaUncheckedCreateInput = {
   id?: string
   title: string
   description: string
+  category?: $Enums.IdeaCategory
   status?: $Enums.IdeaStatus
   rejectionReason?: string | null
   authorId: string
@@ -300,6 +314,7 @@ export type IdeaUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumIdeaCategoryFieldUpdateOperationsInput | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFieldUpdateOperationsInput | $Enums.IdeaStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -313,6 +328,7 @@ export type IdeaUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumIdeaCategoryFieldUpdateOperationsInput | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFieldUpdateOperationsInput | $Enums.IdeaStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -326,6 +342,7 @@ export type IdeaCreateManyInput = {
   id?: string
   title: string
   description: string
+  category?: $Enums.IdeaCategory
   status?: $Enums.IdeaStatus
   rejectionReason?: string | null
   authorId: string
@@ -337,6 +354,7 @@ export type IdeaUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumIdeaCategoryFieldUpdateOperationsInput | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFieldUpdateOperationsInput | $Enums.IdeaStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -347,6 +365,7 @@ export type IdeaUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumIdeaCategoryFieldUpdateOperationsInput | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFieldUpdateOperationsInput | $Enums.IdeaStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -368,6 +387,7 @@ export type IdeaCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
@@ -379,6 +399,7 @@ export type IdeaMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
@@ -390,6 +411,7 @@ export type IdeaMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   status?: Prisma.SortOrder
   rejectionReason?: Prisma.SortOrder
   authorId?: Prisma.SortOrder
@@ -444,6 +466,10 @@ export type IdeaUncheckedUpdateManyWithoutAuthorNestedInput = {
   deleteMany?: Prisma.IdeaScalarWhereInput | Prisma.IdeaScalarWhereInput[]
 }
 
+export type EnumIdeaCategoryFieldUpdateOperationsInput = {
+  set?: $Enums.IdeaCategory
+}
+
 export type EnumIdeaStatusFieldUpdateOperationsInput = {
   set?: $Enums.IdeaStatus
 }
@@ -480,6 +506,7 @@ export type IdeaCreateWithoutAuthorInput = {
   id?: string
   title: string
   description: string
+  category?: $Enums.IdeaCategory
   status?: $Enums.IdeaStatus
   rejectionReason?: string | null
   createdAt?: Date | string
@@ -492,6 +519,7 @@ export type IdeaUncheckedCreateWithoutAuthorInput = {
   id?: string
   title: string
   description: string
+  category?: $Enums.IdeaCategory
   status?: $Enums.IdeaStatus
   rejectionReason?: string | null
   createdAt?: Date | string
@@ -533,6 +561,7 @@ export type IdeaScalarWhereInput = {
   id?: Prisma.StringFilter<"Idea"> | string
   title?: Prisma.StringFilter<"Idea"> | string
   description?: Prisma.StringFilter<"Idea"> | string
+  category?: Prisma.EnumIdeaCategoryFilter<"Idea"> | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFilter<"Idea"> | $Enums.IdeaStatus
   rejectionReason?: Prisma.StringNullableFilter<"Idea"> | string | null
   authorId?: Prisma.StringFilter<"Idea"> | string
@@ -544,6 +573,7 @@ export type IdeaCreateWithoutVotesInput = {
   id?: string
   title: string
   description: string
+  category?: $Enums.IdeaCategory
   status?: $Enums.IdeaStatus
   rejectionReason?: string | null
   createdAt?: Date | string
@@ -556,6 +586,7 @@ export type IdeaUncheckedCreateWithoutVotesInput = {
   id?: string
   title: string
   description: string
+  category?: $Enums.IdeaCategory
   status?: $Enums.IdeaStatus
   rejectionReason?: string | null
   authorId: string
@@ -584,6 +615,7 @@ export type IdeaUpdateWithoutVotesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumIdeaCategoryFieldUpdateOperationsInput | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFieldUpdateOperationsInput | $Enums.IdeaStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -596,6 +628,7 @@ export type IdeaUncheckedUpdateWithoutVotesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumIdeaCategoryFieldUpdateOperationsInput | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFieldUpdateOperationsInput | $Enums.IdeaStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -608,6 +641,7 @@ export type IdeaCreateWithoutCommentsInput = {
   id?: string
   title: string
   description: string
+  category?: $Enums.IdeaCategory
   status?: $Enums.IdeaStatus
   rejectionReason?: string | null
   createdAt?: Date | string
@@ -620,6 +654,7 @@ export type IdeaUncheckedCreateWithoutCommentsInput = {
   id?: string
   title: string
   description: string
+  category?: $Enums.IdeaCategory
   status?: $Enums.IdeaStatus
   rejectionReason?: string | null
   authorId: string
@@ -648,6 +683,7 @@ export type IdeaUpdateWithoutCommentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumIdeaCategoryFieldUpdateOperationsInput | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFieldUpdateOperationsInput | $Enums.IdeaStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -660,6 +696,7 @@ export type IdeaUncheckedUpdateWithoutCommentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumIdeaCategoryFieldUpdateOperationsInput | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFieldUpdateOperationsInput | $Enums.IdeaStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   authorId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -672,6 +709,7 @@ export type IdeaCreateManyAuthorInput = {
   id?: string
   title: string
   description: string
+  category?: $Enums.IdeaCategory
   status?: $Enums.IdeaStatus
   rejectionReason?: string | null
   createdAt?: Date | string
@@ -682,6 +720,7 @@ export type IdeaUpdateWithoutAuthorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumIdeaCategoryFieldUpdateOperationsInput | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFieldUpdateOperationsInput | $Enums.IdeaStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -694,6 +733,7 @@ export type IdeaUncheckedUpdateWithoutAuthorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumIdeaCategoryFieldUpdateOperationsInput | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFieldUpdateOperationsInput | $Enums.IdeaStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -706,6 +746,7 @@ export type IdeaUncheckedUpdateManyWithoutAuthorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  category?: Prisma.EnumIdeaCategoryFieldUpdateOperationsInput | $Enums.IdeaCategory
   status?: Prisma.EnumIdeaStatusFieldUpdateOperationsInput | $Enums.IdeaStatus
   rejectionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -756,6 +797,7 @@ export type IdeaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   id?: boolean
   title?: boolean
   description?: boolean
+  category?: boolean
   status?: boolean
   rejectionReason?: boolean
   authorId?: boolean
@@ -771,6 +813,7 @@ export type IdeaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   title?: boolean
   description?: boolean
+  category?: boolean
   status?: boolean
   rejectionReason?: boolean
   authorId?: boolean
@@ -783,6 +826,7 @@ export type IdeaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   title?: boolean
   description?: boolean
+  category?: boolean
   status?: boolean
   rejectionReason?: boolean
   authorId?: boolean
@@ -795,6 +839,7 @@ export type IdeaSelectScalar = {
   id?: boolean
   title?: boolean
   description?: boolean
+  category?: boolean
   status?: boolean
   rejectionReason?: boolean
   authorId?: boolean
@@ -802,7 +847,7 @@ export type IdeaSelectScalar = {
   updatedAt?: boolean
 }
 
-export type IdeaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "status" | "rejectionReason" | "authorId" | "createdAt" | "updatedAt", ExtArgs["result"]["idea"]>
+export type IdeaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "category" | "status" | "rejectionReason" | "authorId" | "createdAt" | "updatedAt", ExtArgs["result"]["idea"]>
 export type IdeaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   author?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   votes?: boolean | Prisma.Idea$votesArgs<ExtArgs>
@@ -827,6 +872,7 @@ export type $IdeaPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     id: string
     title: string
     description: string
+    category: $Enums.IdeaCategory
     status: $Enums.IdeaStatus
     rejectionReason: string | null
     authorId: string
@@ -1261,6 +1307,7 @@ export interface IdeaFieldRefs {
   readonly id: Prisma.FieldRef<"Idea", 'String'>
   readonly title: Prisma.FieldRef<"Idea", 'String'>
   readonly description: Prisma.FieldRef<"Idea", 'String'>
+  readonly category: Prisma.FieldRef<"Idea", 'IdeaCategory'>
   readonly status: Prisma.FieldRef<"Idea", 'IdeaStatus'>
   readonly rejectionReason: Prisma.FieldRef<"Idea", 'String'>
   readonly authorId: Prisma.FieldRef<"Idea", 'String'>

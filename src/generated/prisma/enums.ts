@@ -24,3 +24,17 @@ export const IdeaStatus = {
 } as const
 
 export type IdeaStatus = (typeof IdeaStatus)[keyof typeof IdeaStatus]
+
+
+export const IdeaCategory = {
+  CLUB_DEVELOPMENT: 'CLUB_DEVELOPMENT',
+  EVENTS_ACTIVITIES: 'EVENTS_ACTIVITIES',
+  WORKSHOPS_TRAINING: 'WORKSHOPS_TRAINING',
+  COMPETITIONS_CHALLENGES: 'COMPETITIONS_CHALLENGES',
+  PROJECTS_INNOVATION: 'PROJECTS_INNOVATION',
+  MEDIA_COMMUNICATION: 'MEDIA_COMMUNICATION',
+  COMMUNITY_OUTREACH: 'COMMUNITY_OUTREACH',
+  PARTNERSHIPS_OPPORTUNITIES: 'PARTNERSHIPS_OPPORTUNITIES'
+} as const
+
+export type IdeaCategory = (typeof IdeaCategory)[keyof typeof IdeaCategory]

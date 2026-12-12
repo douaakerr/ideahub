@@ -1,3 +1,4 @@
+import type { IdeaCategory, IdeaStatus } from "@/generated/prisma/enums";
 import { prisma } from "@/server/database";
 import type {
   CreateIdeaInput,
@@ -10,6 +11,7 @@ const ideaSelect = {
   id: true,
   title: true,
   description: true,
+  category: true,
   status: true,
   rejectionReason: true,
   authorId: true,
@@ -29,12 +31,19 @@ const ideaSelect = {
   },
 } as const;
 
-export async function listPublicIdeas(page = 1, limit = 10) {
-  const where = { status: "APPROVED" as const };
+export async function listPublicIdeas(
+  page = 1,
+  limit = 10,
+  category?: IdeaCategory
+) {
+  const where = {
+    status: "APPROVED" as const,
+    ...(category ? { category } : {}),
+  };
   const [data, total] = await Promise.all([
     prisma.idea.findMany({
       where,
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ votes: { _count: "desc" } }, { createdAt: "desc" }],
       skip: (page - 1) * limit,
       take: limit,
       select: ideaSelect,
@@ -44,6 +53,69 @@ export async function listPublicIdeas(page = 1, limit = 10) {
 
   return {
     data,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
+}
+
+export type AdminIdeaFilterStatus = "ALL" | IdeaStatus;
+
+export async function listAdminIdeas(
+  page = 1,
+  limit = 10,
+  status: AdminIdeaFilterStatus = "PENDING"
+) {
+  const where = status === "ALL" ? {} : { status };
+
+  const [data, total, grouped] = await Promise.all([
+    prisma.idea.findMany({
+      where,
+      orderBy: { createdAt: status === "PENDING" ? "asc" : "desc" },
+      skip: (page - 1) * limit,
+      take: limit,
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        category: true,
+        status: true,
+        rejectionReason: true,
+        createdAt: true,
+        author: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+      },
+    }),
+    prisma.idea.count({ where }),
+    prisma.idea.groupBy({
+      by: ["status"],
+      _count: { _all: true },
+    }),
+  ]);
+
+  const counts = {
+    ALL: 0,
+    PENDING: 0,
+    APPROVED: 0,
+    REJECTED: 0,
+  };
+
+  for (const row of grouped) {
+    counts[row.status] = row._count._all;
+    counts.ALL += row._count._all;
+  }
+
+  return {
+    data,
+    counts,
     pagination: {
       page,
       limit,
@@ -102,6 +174,7 @@ export async function createIdea(authorId: string, data: CreateIdeaInput) {
     data: {
       title: data.title,
       description: data.description,
+      category: data.category ?? "CLUB_DEVELOPMENT",
       status: "PENDING",
       authorId,
     },
@@ -140,6 +213,7 @@ export async function updateIdea(
       ...(data.description !== undefined
         ? { description: data.description }
         : {}),
+      ...(data.category !== undefined ? { category: data.category } : {}),
       status: nextStatus,
       rejectionReason: nextStatus === "PENDING" ? null : undefined,
     },

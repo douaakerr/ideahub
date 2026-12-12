@@ -48,8 +48,7 @@ export default function ForgotPasswordPage() {
           <div className="mt-6 flex flex-col gap-4">
             <div className="rounded-md border border-success/30 bg-success/10 px-3.5 py-2.5 text-sm text-success">
               If an account exists for <strong>{email}</strong>, a password
-              reset link has been generated. (In local development, check your
-              server terminal for the link.)
+              reset link has been sent. Check your inbox and spam folder.
             </div>
             <Link href="/login" className="btn-secondary w-full">
               <ArrowLeft className="h-4 w-4" />

@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { prisma } from "@/server/database";
+import { sendPasswordResetEmail } from "@/server/email/password-reset";
 
 const baseUrl = process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 
@@ -16,9 +17,7 @@ export const auth = betterAuth({
     minPasswordLength: 8,
     maxPasswordLength: 128,
     async sendResetPassword({ user, url }) {
-      if (process.env.NODE_ENV !== "production") {
-        console.info(`[IdeaHub Dev] Password reset link for ${user.email}: ${url}`);
-      }
+      await sendPasswordResetEmail({ email: user.email, resetUrl: url });
     },
   },
   socialProviders: {

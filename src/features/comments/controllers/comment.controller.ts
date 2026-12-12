@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { parseJsonBody } from "@/server/http/request";
+import { enforceRateLimit, rateLimitResponse } from "@/server/security/rate-limit";
 import { forbiddenResponse, getSession, requireAuth } from "@/server/auth";
 import {
   createComment,
@@ -44,6 +45,8 @@ export async function handleListComments(request: Request, ideaId: string) {
 export async function handleCreateComment(request: Request, ideaId: string) {
   const { session, error: authError } = await requireAuth();
   if (authError) return authError;
+  const rate = await enforceRateLimit(`comment:create:${session.user.id}`, 10);
+  if (!rate.allowed) return rateLimitResponse(rate.resetAt, "You are posting comments too quickly.");
 
   const { data: body, error: jsonError } = await parseJsonBody(request);
   if (jsonError) return jsonError;
@@ -78,6 +81,8 @@ export async function handleCreateComment(request: Request, ideaId: string) {
 export async function handleUpdateComment(request: Request, commentId: string) {
   const { session, error: authError } = await requireAuth();
   if (authError) return authError;
+  const rate = await enforceRateLimit(`comment:update:${session.user.id}`, 20);
+  if (!rate.allowed) return rateLimitResponse(rate.resetAt);
 
   const { data: body, error: jsonError } = await parseJsonBody(request);
   if (jsonError) return jsonError;
@@ -109,6 +114,8 @@ export async function handleUpdateComment(request: Request, commentId: string) {
 export async function handleDeleteComment(commentId: string) {
   const { session, error: authError } = await requireAuth();
   if (authError) return authError;
+  const rate = await enforceRateLimit(`comment:delete:${session.user.id}`, 20);
+  if (!rate.allowed) return rateLimitResponse(rate.resetAt);
 
   const result = await deleteComment(commentId, {
     id: session.user.id,

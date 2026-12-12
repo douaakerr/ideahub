@@ -21,6 +21,8 @@ interface CommentsSectionProps {
   currentUserId: string | null;
   isAdmin: boolean;
   initialComments: CommentItem[];
+  initialHasMore?: boolean;
+  initialPage?: number;
   onCountChange?: (count: number) => void;
 }
 
@@ -30,14 +32,41 @@ export function CommentsSection({
   currentUserId,
   isAdmin,
   initialComments,
+  initialHasMore = false,
+  initialPage = 1,
   onCountChange,
 }: CommentsSectionProps) {
   const [comments, setComments] = useState<CommentItem[]>(initialComments);
+  const [page, setPage] = useState(initialPage);
+  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [content, setContent] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  async function loadMore() {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    setError(null);
+    try {
+      const nextPage = page + 1;
+      const res = await fetch(`/api/ideas/${ideaId}/comments?page=${nextPage}&limit=20`);
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to load more comments");
+        return;
+      }
+      setComments((prev) => [...prev, ...(data.comments ?? [])]);
+      setPage(nextPage);
+      setHasMore(Boolean(data.pagination?.hasMore));
+    } catch {
+      setError("Network error while loading comments.");
+    } finally {
+      setLoadingMore(false);
+    }
+  }
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -235,6 +264,13 @@ export function CommentsSection({
               </div>
             );
           })
+        )}
+        {hasMore && (
+          <div className="flex justify-center pt-2">
+            <button type="button" onClick={loadMore} disabled={loadingMore} className="btn-secondary">
+              {loadingMore ? "Loading..." : "Load older comments"}
+            </button>
+          </div>
         )}
       </div>
     </section>

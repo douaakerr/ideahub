@@ -16,6 +16,7 @@ import {
 } from "../services/idea.service";
 import {
   createIdeaSchema,
+  listIdeasQuerySchema,
   moderateIdeaSchema,
   updateIdeaSchema,
 } from "../validators/idea.validator";
@@ -38,15 +39,32 @@ export async function handleListIdeas(request: Request) {
   const { searchParams } = new URL(request.url);
   const scope = searchParams.get("scope");
 
+  const parsedQuery = listIdeasQuerySchema.safeParse({
+    page: searchParams.get("page") ?? undefined,
+    limit: searchParams.get("limit") ?? undefined,
+  });
+
+  if (!parsedQuery.success) {
+    return NextResponse.json(
+      {
+        error: "Invalid pagination parameters",
+        details: parsedQuery.error.flatten().fieldErrors,
+      },
+      { status: 400 }
+    );
+  }
+
+  const { page, limit } = parsedQuery.data;
+
   if (scope === "mine") {
     const { session, error } = await requireAuth();
     if (error) return error;
-    const ideas = await listMyIdeas(session.user.id);
-    return NextResponse.json({ ideas });
+    const result = await listMyIdeas(session.user.id, page, limit);
+    return NextResponse.json(result);
   }
 
-  const ideas = await listPublicIdeas();
-  return NextResponse.json({ ideas });
+  const result = await listPublicIdeas(page, limit);
+  return NextResponse.json(result);
 }
 
 export async function handleCreateIdea(request: Request) {

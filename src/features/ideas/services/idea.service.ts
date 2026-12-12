@@ -29,20 +29,52 @@ const ideaSelect = {
   },
 } as const;
 
-export async function listPublicIdeas() {
-  return prisma.idea.findMany({
-    where: { status: "APPROVED" },
-    orderBy: { createdAt: "desc" },
-    select: ideaSelect,
-  });
+export async function listPublicIdeas(page = 1, limit = 10) {
+  const where = { status: "APPROVED" as const };
+  const [data, total] = await Promise.all([
+    prisma.idea.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * limit,
+      take: limit,
+      select: ideaSelect,
+    }),
+    prisma.idea.count({ where }),
+  ]);
+
+  return {
+    data,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
 }
 
-export async function listMyIdeas(userId: string) {
-  return prisma.idea.findMany({
-    where: { authorId: userId },
-    orderBy: { createdAt: "desc" },
-    select: ideaSelect,
-  });
+export async function listMyIdeas(userId: string, page = 1, limit = 10) {
+  const where = { authorId: userId };
+  const [data, total] = await Promise.all([
+    prisma.idea.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * limit,
+      take: limit,
+      select: ideaSelect,
+    }),
+    prisma.idea.count({ where }),
+  ]);
+
+  return {
+    data,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
 }
 
 export async function getIdeaById(id: string, viewer?: IdeaViewer | null) {

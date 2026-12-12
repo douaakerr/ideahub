@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { parseJsonBody } from "@/server/http/request";
 import { forbiddenResponse, getSession, requireAuth } from "@/server/auth";
 import {
   createComment,
@@ -11,19 +12,6 @@ import {
   updateCommentSchema,
 } from "../validators/comment.validator";
 
-async function parseJsonBody(request: Request) {
-  try {
-    return { data: await request.json(), error: null };
-  } catch {
-    return {
-      data: null,
-      error: NextResponse.json(
-        { error: "Invalid JSON request body" },
-        { status: 400 }
-      ),
-    };
-  }
-}
 
 export async function handleListComments(ideaId: string) {
   const session = await getSession();

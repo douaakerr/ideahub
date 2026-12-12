@@ -1,3 +1,4 @@
+import type { IdeaCategory } from "@/generated/prisma/enums";
 import { prisma } from "@/server/database";
 import type {
   CreateIdeaInput,
@@ -10,6 +11,7 @@ const ideaSelect = {
   id: true,
   title: true,
   description: true,
+  category: true,
   status: true,
   rejectionReason: true,
   authorId: true,
@@ -29,8 +31,15 @@ const ideaSelect = {
   },
 } as const;
 
-export async function listPublicIdeas(page = 1, limit = 10) {
-  const where = { status: "APPROVED" as const };
+export async function listPublicIdeas(
+  page = 1,
+  limit = 10,
+  category?: IdeaCategory
+) {
+  const where = {
+    status: "APPROVED" as const,
+    ...(category ? { category } : {}),
+  };
   const [data, total] = await Promise.all([
     prisma.idea.findMany({
       where,
@@ -102,6 +111,7 @@ export async function createIdea(authorId: string, data: CreateIdeaInput) {
     data: {
       title: data.title,
       description: data.description,
+      category: data.category ?? "CLUB_DEVELOPMENT",
       status: "PENDING",
       authorId,
     },
@@ -140,6 +150,7 @@ export async function updateIdea(
       ...(data.description !== undefined
         ? { description: data.description }
         : {}),
+      ...(data.category !== undefined ? { category: data.category } : {}),
       status: nextStatus,
       rejectionReason: nextStatus === "PENDING" ? null : undefined,
     },

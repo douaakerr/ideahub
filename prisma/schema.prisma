@@ -18,6 +18,17 @@ enum IdeaStatus {
   REJECTED
 }
 
+enum IdeaCategory {
+  CLUB_DEVELOPMENT
+  EVENTS_ACTIVITIES
+  WORKSHOPS_TRAINING
+  COMPETITIONS_CHALLENGES
+  PROJECTS_INNOVATION
+  MEDIA_COMMUNICATION
+  COMMUNITY_OUTREACH
+  PARTNERSHIPS_OPPORTUNITIES
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String
@@ -84,7 +95,8 @@ model Idea {
   id              String     @id @default(cuid())
   title           String
   description     String
-  status          IdeaStatus @default(PENDING)
+  category        IdeaCategory @default(CLUB_DEVELOPMENT)
+  status          IdeaStatus   @default(PENDING)
   rejectionReason String?
   authorId        String
   author          User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
@@ -95,6 +107,7 @@ model Idea {
 
   @@index([authorId])
   @@index([status])
+  @@index([category])
   @@index([createdAt])
 }
 

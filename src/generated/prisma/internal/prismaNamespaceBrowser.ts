@@ -139,6 +139,7 @@ export const IdeaScalarFieldEnum = {
   id: 'id',
   title: 'title',
   description: 'description',
+  category: 'category',
   status: 'status',
   rejectionReason: 'rejectionReason',
   authorId: 'authorId',

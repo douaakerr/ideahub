@@ -1043,6 +1043,7 @@ export const IdeaScalarFieldEnum = {
   id: 'id',
   title: 'title',
   description: 'description',
+  category: 'category',
   status: 'status',
   rejectionReason: 'rejectionReason',
   authorId: 'authorId',
@@ -1151,6 +1152,20 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'DateTime[]'
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+    
+
+
+/**
+ * Reference to a field of type 'IdeaCategory'
+ */
+export type EnumIdeaCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'IdeaCategory'>
+    
+
+
+/**
+ * Reference to a field of type 'IdeaCategory[]'
+ */
+export type ListEnumIdeaCategoryFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'IdeaCategory[]'>
     
 
 

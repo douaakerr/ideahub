@@ -1,4 +1,7 @@
 import { z } from "zod";
+import { IDEA_CATEGORIES } from "../types/idea.types";
+
+export const ideaCategorySchema = z.enum(IDEA_CATEGORIES);
 
 export const listIdeasQuerySchema = z.object({
   page: z.coerce
@@ -12,6 +15,7 @@ export const listIdeasQuerySchema = z.object({
     .min(1, "Limit must be at least 1")
     .max(50, "Limit must be at most 50")
     .default(10),
+  category: ideaCategorySchema.optional(),
 });
 
 export const createIdeaSchema = z.object({
@@ -25,6 +29,7 @@ export const createIdeaSchema = z.object({
     .trim()
     .min(10, "Description must be at least 10 characters")
     .max(5000, "Description must be at most 5000 characters"),
+  category: ideaCategorySchema.default("CLUB_DEVELOPMENT"),
 });
 
 export const updateIdeaSchema = z
@@ -41,10 +46,18 @@ export const updateIdeaSchema = z
       .min(10, "Description must be at least 10 characters")
       .max(5000, "Description must be at most 5000 characters")
       .optional(),
+    category: ideaCategorySchema.optional(),
   })
-  .refine((data) => data.title !== undefined || data.description !== undefined, {
-    message: "At least one field (title or description) must be provided",
-  });
+  .refine(
+    (data) =>
+      data.title !== undefined ||
+      data.description !== undefined ||
+      data.category !== undefined,
+    {
+      message:
+        "At least one field (title, description, or category) must be provided",
+    }
+  );
 
 export const moderateIdeaSchema = z
   .object({

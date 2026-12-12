@@ -42,19 +42,20 @@ export async function handleListIdeas(request: Request) {
   const parsedQuery = listIdeasQuerySchema.safeParse({
     page: searchParams.get("page") ?? undefined,
     limit: searchParams.get("limit") ?? undefined,
+    category: searchParams.get("category") ?? undefined,
   });
 
   if (!parsedQuery.success) {
     return NextResponse.json(
       {
-        error: "Invalid pagination parameters",
+        error: "Invalid query parameters",
         details: parsedQuery.error.flatten().fieldErrors,
       },
       { status: 400 }
     );
   }
 
-  const { page, limit } = parsedQuery.data;
+  const { page, limit, category } = parsedQuery.data;
 
   if (scope === "mine") {
     const { session, error } = await requireAuth();
@@ -63,7 +64,7 @@ export async function handleListIdeas(request: Request) {
     return NextResponse.json(result);
   }
 
-  const result = await listPublicIdeas(page, limit);
+  const result = await listPublicIdeas(page, limit, category);
   return NextResponse.json(result);
 }
 

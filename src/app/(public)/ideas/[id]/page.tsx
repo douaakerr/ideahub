@@ -113,6 +113,7 @@ export default async function IdeaDetailPage({
         currentUserId={viewer?.id ?? null}
         isAdmin={viewer?.role === "ADMIN"}
         initialComments={serializedComments}
+        initialHasMore={commentsResult.pagination.hasMore}
       />
     </main>
   );

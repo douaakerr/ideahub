@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { parseJsonBody } from "@/server/http/request";
 import {
   forbiddenResponse,
   getSession,
@@ -23,19 +24,6 @@ import {
   updateIdeaSchema,
 } from "../validators/idea.validator";
 
-async function parseJsonBody(request: Request) {
-  try {
-    return { data: await request.json(), error: null };
-  } catch {
-    return {
-      data: null,
-      error: NextResponse.json(
-        { error: "Invalid JSON request body" },
-        { status: 400 }
-      ),
-    };
-  }
-}
 
 export async function handleListIdeas(request: Request) {
   const { searchParams } = new URL(request.url);

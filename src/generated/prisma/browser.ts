@@ -52,3 +52,13 @@ export type Vote = Prisma.VoteModel
  * 
  */
 export type Comment = Prisma.CommentModel
+/**
+ * Model RateLimitBucket
+ * 
+ */
+export type RateLimitBucket = Prisma.RateLimitBucketModel
+/**
+ * Model RateLimit
+ * 
+ */
+export type RateLimit = Prisma.RateLimitModel

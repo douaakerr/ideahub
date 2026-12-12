@@ -18,7 +18,9 @@ const commentSelect = {
 
 export async function listIdeaComments(
   ideaId: string,
-  viewer?: CommentViewer | null
+  viewer?: CommentViewer | null,
+  page = 1,
+  limit = 20
 ) {
   const idea = await prisma.idea.findUnique({
     where: { id: ideaId },
@@ -36,13 +38,22 @@ export async function listIdeaComments(
     return { status: "forbidden" as const, comments: [] };
   }
 
-  const comments = await prisma.comment.findMany({
-    where: { ideaId },
-    orderBy: { createdAt: "asc" },
-    select: commentSelect,
-  });
+  const [comments, total] = await Promise.all([
+    prisma.comment.findMany({
+      where: { ideaId },
+      orderBy: { createdAt: "asc" },
+      skip: (page - 1) * limit,
+      take: limit,
+      select: commentSelect,
+    }),
+    prisma.comment.count({ where: { ideaId } }),
+  ]);
 
-  return { status: "ok" as const, comments };
+  return {
+    status: "ok" as const,
+    comments,
+    pagination: { page, limit, total, hasMore: page * limit < total },
+  };
 }
 
 export async function createComment(

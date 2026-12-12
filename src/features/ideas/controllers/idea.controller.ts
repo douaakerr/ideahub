@@ -152,10 +152,9 @@ export async function handleDeleteIdea(id: string) {
 }
 
 export async function handleModerateIdea(request: Request, id: string) {
-  const { error: adminError } = await requireAdmin();
+  const { session: adminSession, error: adminError } = await requireAdmin();
   if (adminError) return adminError;
-  const adminSession = await requireAdmin();
-  const rate = await enforceRateLimit(`idea:moderate:${adminSession.session!.user.id}`, 30);
+  const rate = await enforceRateLimit(`idea:moderate:${adminSession.user.id}`, 30);
   if (!rate.allowed) return rateLimitResponse(rate.resetAt);
 
   const { data: body, error: jsonError } = await parseJsonBody(request);

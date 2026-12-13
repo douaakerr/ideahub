@@ -68,6 +68,7 @@ export const auth = betterAuth({
     accountLinking: {
       enabled: true,
       trustedProviders: ["google", "github"],
+      updateUserInfoOnLink: true,
     },
   },
   trustedOrigins: [baseUrl],

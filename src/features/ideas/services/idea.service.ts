@@ -21,6 +21,7 @@ const ideaSelect = {
     select: {
       id: true,
       username: true,
+      image: true,
     },
   },
   _count: {

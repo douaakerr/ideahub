@@ -13,6 +13,7 @@ function getCommentSelect(isAdmin: boolean) {
       select: {
         id: true,
         username: true,
+        image: true,
         ...(isAdmin ? { name: true } : {}),
       },
     },

@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowRight, MessageSquare } from "lucide-react";
+import { ArrowRight, MessageSquare, UserRound } from "lucide-react";
 import { CommentsModal } from "@/components/shared/CommentsModal";
 import { VoteButton } from "@/components/shared/VoteButton";
 import type { IdeaCategory } from "@/generated/prisma/enums";
@@ -19,6 +20,7 @@ interface FeedIdeaCardProps {
     author: {
       id: string;
       username: string | null;
+      image: string | null;
     };
     _count: {
       votes: number;
@@ -68,7 +70,12 @@ export function FeedIdeaCard({
             {idea.description}
           </p>
           <div className="idea-meta mt-3">
-            <span>By {idea.author.username ? idea.author.username : "Member"}</span>
+            {idea.author.image ? (
+              <Image src={idea.author.image} alt="" width={24} height={24} unoptimized className="h-6 w-6 rounded-full object-cover" />
+            ) : (
+              <UserRound className="h-4 w-4" />
+            )}
+            <span>{idea.author.username ? idea.author.username : "Member"}</span>
             <span>•</span>
             <span>{new Date(idea.createdAt).toLocaleDateString()}</span>
             <span>•</span>

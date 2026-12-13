@@ -113,7 +113,11 @@ export function Navbar() {
                 href="/profile"
                 className={`nav-link ${pathname === "/profile" ? "nav-link-active" : ""}`}
               >
-                <UserRound className="h-4 w-4" />
+                {user.image ? (
+                  <Image src={user.image} alt="" width={28} height={28} unoptimized className="h-7 w-7 rounded-full object-cover" />
+                ) : (
+                  <UserRound className="h-4 w-4" />
+                )}
                 {user.username ? user.username : user.name}
               </Link>
               <button
@@ -196,8 +200,12 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className={`nav-link ${pathname === "/profile" ? "nav-link-active" : ""}`}
                 >
-                  <UserRound className="h-4 w-4" />
-                  Profile
+                  {user.image ? (
+                    <Image src={user.image} alt="" width={28} height={28} unoptimized className="h-7 w-7 rounded-full object-cover" />
+                  ) : (
+                    <UserRound className="h-4 w-4" />
+                  )}
+                  {user.username ? user.username : "Profile"}
                 </Link>
               </>
             )}

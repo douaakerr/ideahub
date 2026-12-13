@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { MessageSquare, Pencil, Send, Trash2 } from "lucide-react";
+import Image from "next/image";
+import { MessageSquare, Pencil, Send, Trash2, UserRound } from "lucide-react";
 
 export interface CommentItem {
   id: string;
@@ -13,6 +14,7 @@ export interface CommentItem {
     id: string;
     username: string | null;
     name?: string;
+    image: string | null;
   };
 }
 
@@ -196,8 +198,17 @@ export function CommentsSection({
             return (
               <div key={comment.id} className="card">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-primary">{displayName}</span>
-                  <span className="text-xs text-muted">{new Date(comment.createdAt).toLocaleDateString()}</span>
+                  <div className="flex min-w-0 items-center gap-2">
+                    {comment.author.image ? (
+                      <Image src={comment.author.image} alt="" width={36} height={36} unoptimized className="h-9 w-9 shrink-0 rounded-full object-cover" />
+                    ) : (
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-muted">
+                        <UserRound className="h-4 w-4" />
+                      </span>
+                    )}
+                    <span className="truncate text-sm font-semibold text-primary">{displayName}</span>
+                  </div>
+                  <span className="shrink-0 text-xs text-muted">{new Date(comment.createdAt).toLocaleDateString()}</span>
                 </div>
 
                 {isEditing ? (

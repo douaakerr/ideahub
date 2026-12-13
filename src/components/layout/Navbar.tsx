@@ -12,6 +12,7 @@ import {
   Plus,
   Shield,
   Sun,
+  UserRound,
   X,
 } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
@@ -75,11 +76,7 @@ export function Navbar() {
               >
                 My Ideas
               </Link>
-              <button
-                type="button"
-                onClick={openIdeaModal}
-                className="nav-link"
-              >
+              <button type="button" onClick={openIdeaModal} className="nav-link">
                 <Plus className="h-4 w-4" />
                 Propose
               </button>
@@ -112,9 +109,17 @@ export function Navbar() {
             <span className="px-3 text-xs text-muted">Loading...</span>
           ) : user ? (
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-foreground">
-                {user.name}
-              </span>
+              <Link
+                href="/profile"
+                className={`nav-link ${pathname === "/profile" ? "nav-link-active" : ""}`}
+              >
+                {user.image ? (
+                  <Image src={user.image} alt="" width={28} height={28} unoptimized className="h-7 w-7 rounded-full object-cover" />
+                ) : (
+                  <UserRound className="h-4 w-4" />
+                )}
+                {user.username ? user.username : user.name}
+              </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -190,6 +195,18 @@ export function Navbar() {
                   <Plus className="h-4 w-4" />
                   Propose
                 </button>
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className={`nav-link ${pathname === "/profile" ? "nav-link-active" : ""}`}
+                >
+                  {user.image ? (
+                    <Image src={user.image} alt="" width={28} height={28} unoptimized className="h-7 w-7 rounded-full object-cover" />
+                  ) : (
+                    <UserRound className="h-4 w-4" />
+                  )}
+                  {user.username ? user.username : "Profile"}
+                </Link>
               </>
             )}
 
@@ -208,7 +225,7 @@ export function Navbar() {
               {user ? (
                 <>
                   <span className="px-3 text-sm font-medium text-foreground">
-                    Signed in as {user.name}
+                    Signed in as {user.username ? user.username : user.name}
                   </span>
                   <button
                     type="button"

@@ -1,20 +1,24 @@
 import { prisma } from "@/server/database";
 import type { CommentViewer } from "../types/comment.types";
 
-const commentSelect = {
-  id: true,
-  content: true,
-  authorId: true,
-  ideaId: true,
-  createdAt: true,
-  updatedAt: true,
-  author: {
-    select: {
-      id: true,
-      name: true,
+function getCommentSelect(isAdmin: boolean) {
+  return {
+    id: true,
+    content: true,
+    authorId: true,
+    ideaId: true,
+    createdAt: true,
+    updatedAt: true,
+    author: {
+      select: {
+        id: true,
+        username: true,
+        image: true,
+        ...(isAdmin ? { name: true } : {}),
+      },
     },
-  },
-} as const;
+  } as const;
+}
 
 export async function listIdeaComments(
   ideaId: string,
@@ -44,7 +48,7 @@ export async function listIdeaComments(
       orderBy: { createdAt: "asc" },
       skip: (page - 1) * limit,
       take: limit,
-      select: commentSelect,
+      select: getCommentSelect(viewer?.role === "ADMIN"),
     }),
     prisma.comment.count({ where: { ideaId } }),
   ]);
@@ -59,7 +63,8 @@ export async function listIdeaComments(
 export async function createComment(
   ideaId: string,
   authorId: string,
-  content: string
+  content: string,
+  authorIsAdmin = false
 ) {
   const idea = await prisma.idea.findUnique({
     where: { id: ideaId },
@@ -80,7 +85,7 @@ export async function createComment(
       ideaId,
       authorId,
     },
-    select: commentSelect,
+    select: getCommentSelect(authorIsAdmin),
   });
 
   return { status: "ok" as const, comment };
@@ -107,7 +112,7 @@ export async function updateComment(
   const comment = await prisma.comment.update({
     where: { id: commentId },
     data: { content },
-    select: commentSelect,
+    select: getCommentSelect(viewer.role === "ADMIN"),
   });
 
   return { status: "ok" as const, comment };

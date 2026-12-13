@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import { UserRound } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { CommentsSection } from "@/components/shared/CommentsSection";
@@ -81,7 +83,12 @@ export default async function IdeaDetailPage({
               {idea.title}
             </h1>
             <div className="idea-meta mt-2">
-              <span>Proposed by {idea.author.name}</span>
+              {idea.author.image ? (
+                <Image src={idea.author.image} alt="" width={28} height={28} unoptimized className="h-7 w-7 rounded-full object-cover" />
+              ) : (
+                <UserRound className="h-4 w-4" />
+              )}
+              <span>{idea.author.username ? idea.author.username : "Member"}</span>
               <span>•</span>
               <span>{new Date(idea.createdAt).toLocaleDateString()}</span>
             </div>

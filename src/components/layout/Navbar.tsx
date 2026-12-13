@@ -12,6 +12,7 @@ import {
   Plus,
   Shield,
   Sun,
+  UserRound,
   X,
 } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
@@ -75,11 +76,7 @@ export function Navbar() {
               >
                 My Ideas
               </Link>
-              <button
-                type="button"
-                onClick={openIdeaModal}
-                className="nav-link"
-              >
+              <button type="button" onClick={openIdeaModal} className="nav-link">
                 <Plus className="h-4 w-4" />
                 Propose
               </button>
@@ -112,9 +109,13 @@ export function Navbar() {
             <span className="px-3 text-xs text-muted">Loading...</span>
           ) : user ? (
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-foreground">
+              <Link
+                href="/profile"
+                className={`nav-link ${pathname === "/profile" ? "nav-link-active" : ""}`}
+              >
+                <UserRound className="h-4 w-4" />
                 {user.name}
-              </span>
+              </Link>
               <button
                 type="button"
                 onClick={handleSignOut}
@@ -190,6 +191,14 @@ export function Navbar() {
                   <Plus className="h-4 w-4" />
                   Propose
                 </button>
+                <Link
+                  href="/profile"
+                  onClick={() => setMobileOpen(false)}
+                  className={`nav-link ${pathname === "/profile" ? "nav-link-active" : ""}`}
+                >
+                  <UserRound className="h-4 w-4" />
+                  Profile
+                </Link>
               </>
             )}
 

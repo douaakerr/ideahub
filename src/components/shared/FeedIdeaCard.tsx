@@ -18,7 +18,7 @@ interface FeedIdeaCardProps {
     createdAt: string;
     author: {
       id: string;
-      name: string;
+      username: string | null;
     };
     _count: {
       votes: number;
@@ -68,7 +68,7 @@ export function FeedIdeaCard({
             {idea.description}
           </p>
           <div className="idea-meta mt-3">
-            <span>By {idea.author.name}</span>
+            <span>By {idea.author.username ? `@${idea.author.username}` : "Member"}</span>
             <span>•</span>
             <span>{new Date(idea.createdAt).toLocaleDateString()}</span>
             <span>•</span>

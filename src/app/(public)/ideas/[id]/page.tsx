@@ -81,7 +81,7 @@ export default async function IdeaDetailPage({
               {idea.title}
             </h1>
             <div className="idea-meta mt-2">
-              <span>Proposed by {idea.author.name}</span>
+              <span>Proposed by {idea.author.username ? `@${idea.author.username}` : "Member"}</span>
               <span>•</span>
               <span>{new Date(idea.createdAt).toLocaleDateString()}</span>
             </div>

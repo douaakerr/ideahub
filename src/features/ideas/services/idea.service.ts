@@ -20,7 +20,7 @@ const ideaSelect = {
   author: {
     select: {
       id: true,
-      name: true,
+      username: true,
     },
   },
   _count: {

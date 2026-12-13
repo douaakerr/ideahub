@@ -114,7 +114,7 @@ export function Navbar() {
                 className={`nav-link ${pathname === "/profile" ? "nav-link-active" : ""}`}
               >
                 <UserRound className="h-4 w-4" />
-                {user.name}
+                {user.username ? `@${user.username}` : user.name}
               </Link>
               <button
                 type="button"
@@ -217,7 +217,7 @@ export function Navbar() {
               {user ? (
                 <>
                   <span className="px-3 text-sm font-medium text-foreground">
-                    Signed in as {user.name}
+                    Signed in as {user.username ? `@${user.username}` : user.name}
                   </span>
                   <button
                     type="button"

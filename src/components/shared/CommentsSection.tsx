@@ -11,7 +11,8 @@ export interface CommentItem {
   createdAt: string;
   author: {
     id: string;
-    name: string;
+    username: string | null;
+    name?: string;
   };
 }
 
@@ -95,6 +96,8 @@ export function CommentsSection({
       setComments(nextComments);
       onCountChange?.(nextComments.length);
       setContent("");
+    } catch {
+      setError("Network error while posting comment.");
     } finally {
       setSubmitting(false);
     }
@@ -160,11 +163,7 @@ export function CommentsSection({
               className="form-textarea min-h-24"
             />
             <div className="flex justify-end">
-              <button
-                type="submit"
-                disabled={submitting}
-                className="btn-primary"
-              >
+              <button type="submit" disabled={submitting} className="btn-primary">
                 <Send className="h-4 w-4" />
                 {submitting ? "Posting..." : "Post comment"}
               </button>
@@ -172,16 +171,12 @@ export function CommentsSection({
           </form>
         ) : (
           <p className="mt-4 text-sm text-muted">
-            <Link href="/login" className="font-medium text-brand-blue hover:underline">
-              Sign in
-            </Link>{" "}
+            <Link href="/login" className="font-medium text-brand-blue hover:underline">Sign in</Link>{" "}
             to join the discussion.
           </p>
         )
       ) : (
-        <p className="mt-4 text-sm text-muted">
-          Comments are only open on approved ideas.
-        </p>
+        <p className="mt-4 text-sm text-muted">Comments are only open on approved ideas.</p>
       )}
 
       <div className="mt-6 flex flex-col gap-3">
@@ -192,71 +187,41 @@ export function CommentsSection({
             const isOwner = currentUserId === comment.authorId;
             const canDelete = isOwner || isAdmin;
             const isEditing = editingId === comment.id;
+            const displayName = isAdmin && comment.author.name
+              ? comment.author.name
+              : comment.author.username
+                ? `@${comment.author.username}`
+                : comment.author.name ?? "Member";
 
             return (
               <div key={comment.id} className="card">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-primary">
-                    {comment.author.name}
-                  </span>
-                  <span className="text-xs text-muted">
-                    {new Date(comment.createdAt).toLocaleDateString()}
-                  </span>
+                  <span className="text-sm font-medium text-primary">{displayName}</span>
+                  <span className="text-xs text-muted">{new Date(comment.createdAt).toLocaleDateString()}</span>
                 </div>
 
                 {isEditing ? (
                   <div className="mt-3 flex flex-col gap-2">
-                    <textarea
-                      value={editContent}
-                      onChange={(e) => setEditContent(e.target.value)}
-                      className="form-textarea min-h-20"
-                    />
+                    <textarea value={editContent} onChange={(e) => setEditContent(e.target.value)} className="form-textarea min-h-20" />
                     <div className="flex justify-end gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setEditingId(null)}
-                        className="btn-secondary"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleUpdate(comment.id)}
-                        className="btn-primary"
-                      >
-                        Save
-                      </button>
+                      <button type="button" onClick={() => setEditingId(null)} className="btn-secondary">Cancel</button>
+                      <button type="button" onClick={() => handleUpdate(comment.id)} className="btn-primary">Save</button>
                     </div>
                   </div>
                 ) : (
-                  <p className="mt-2 whitespace-pre-wrap text-sm text-foreground">
-                    {comment.content}
-                  </p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm text-foreground">{comment.content}</p>
                 )}
 
                 {!isEditing && (isOwner || canDelete) && (
                   <div className="mt-3 flex items-center gap-3 text-xs">
                     {isOwner && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setEditingId(comment.id);
-                          setEditContent(comment.content);
-                        }}
-                        className="inline-flex items-center gap-1 text-muted hover:text-primary"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                        Edit
+                      <button type="button" onClick={() => { setEditingId(comment.id); setEditContent(comment.content); }} className="inline-flex items-center gap-1 text-muted hover:text-primary">
+                        <Pencil className="h-3.5 w-3.5" />Edit
                       </button>
                     )}
                     {canDelete && (
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(comment.id)}
-                        className="inline-flex items-center gap-1 text-muted hover:text-error"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Delete
+                      <button type="button" onClick={() => handleDelete(comment.id)} className="inline-flex items-center gap-1 text-muted hover:text-error">
+                        <Trash2 className="h-3.5 w-3.5" />Delete
                       </button>
                     )}
                   </div>

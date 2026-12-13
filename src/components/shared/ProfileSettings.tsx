@@ -20,6 +20,7 @@ export function ProfileSettings({ name: initialName, username: initialUsername, 
   const [image, setImage] = useState(initialImage ?? "");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -69,43 +70,25 @@ export function ProfileSettings({ name: initialName, username: initialUsername, 
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
+
     setProfileMessage("");
     setProfileError("");
-
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setProfileError("Choose a JPG, PNG or WebP image.");
-      return;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      setProfileError("The image must be 2 MB or smaller.");
-      return;
-    }
-
-    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
-    const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET;
-    if (!cloudName || !uploadPreset) {
-      setProfileError("Photo uploads are not configured. Add the Cloudinary settings to your environment.");
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    if (!allowedTypes.includes(file.type)) {
+      setProfileError("Choose a JPG, PNG, WebP or GIF image.");
       return;
     }
 
     setUploading(true);
     try {
       const formData = new FormData();
-      formData.append("file", file);
-      formData.append("upload_preset", uploadPreset);
-      formData.append("folder", "ideahub/profiles");
-      const response = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
-        method: "POST",
-        body: formData,
-      });
-      const result = await response.json() as { secure_url?: string; error?: { message?: string } };
-      if (!response.ok || !result.secure_url) {
-        throw new Error(result.error?.message ?? "Photo upload failed.");
+      formData.append("photo", file);
+      const response = await fetch("/api/profile/photo", { method: "POST", body: formData });
+      const result = await response.json() as { image?: string; error?: string };
+      if (!response.ok || !result.image) {
+        throw new Error(result.error ?? "Could not upload the photo.");
       }
-
-      const { error } = await authClient.updateUser({ image: result.secure_url });
-      if (error) throw new Error(error.message ?? "Could not save the profile photo.");
-      setImage(result.secure_url);
+      setImage(result.image);
       setProfileMessage("Profile photo updated.");
     } catch (error) {
       setProfileError(error instanceof Error ? error.message : "Could not upload the photo.");
@@ -159,6 +142,7 @@ export function ProfileSettings({ name: initialName, username: initialUsername, 
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      setShowPasswordForm(false);
       setPasswordMessage(hasPassword ? "Password changed. Other active sessions have been signed out." : "Password created successfully.");
     } catch {
       setPasswordError("Could not update your password. Please try again.");
@@ -174,7 +158,7 @@ export function ProfileSettings({ name: initialName, username: initialUsername, 
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-primary"><UserRound className="h-5 w-5" /></div>
           <div>
             <h2 className="text-base font-semibold text-primary">Personal information</h2>
-            <p className="text-sm text-muted">Manage how you appear in IdeaHub.</p>
+            <p className="text-sm text-muted">Your username is shown publicly. Your full name stays available to club admins.</p>
           </div>
         </div>
 
@@ -185,9 +169,9 @@ export function ProfileSettings({ name: initialName, username: initialUsername, 
           <div className="flex flex-col items-start gap-1.5">
             <label className="btn-secondary cursor-pointer">
               <Camera className="h-4 w-4" />{uploading ? "Uploading..." : "Upload photo"}
-              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading} onChange={uploadPhoto} />
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="sr-only" disabled={uploading} onChange={uploadPhoto} />
             </label>
-            <p className="text-xs text-muted">JPG, PNG or WebP · Maximum 2 MB</p>
+            <p className="text-xs text-muted">JPG, PNG, WebP or GIF</p>
           </div>
         </div>
 
@@ -221,26 +205,31 @@ export function ProfileSettings({ name: initialName, username: initialUsername, 
             <p className="text-sm text-muted">Keep your account secure.</p>
           </div>
         </div>
-        <p className="mt-4 text-sm text-muted">{hasPassword ? "Choose a new password. Other active sessions will be signed out." : "Your account does not have a password yet. You can create one here."}</p>
+        <p className="mt-4 text-sm text-muted">{hasPassword ? "Update your account password and sign out other active sessions." : "Create a password so you can also sign in with your email."}</p>
         {passwordError && <p className="form-error mt-4">{passwordError}</p>}
         {passwordMessage && <p className="mt-4 flex items-center gap-2 text-sm text-success"><Check className="h-4 w-4" />{passwordMessage}</p>}
-        <form onSubmit={updatePassword} className="mt-5 flex flex-col gap-4">
-          {hasPassword && (
+        <button type="button" onClick={() => { setShowPasswordForm((shown) => !shown); setPasswordError(""); }} className="btn-secondary mt-5 w-full">
+          <LockKeyhole className="h-4 w-4" />{showPasswordForm ? "Cancel" : hasPassword ? "Change password" : "Create password"}
+        </button>
+        {showPasswordForm && (
+          <form onSubmit={updatePassword} className="mt-5 flex flex-col gap-4">
+            {hasPassword && (
+              <label className="form-group">
+                <span className="form-label">Current password</span>
+                <input type="password" autoComplete="current-password" className="form-input" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required />
+              </label>
+            )}
             <label className="form-group">
-              <span className="form-label">Current password</span>
-              <input type="password" autoComplete="current-password" className="form-input" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required />
+              <span className="form-label">New password</span>
+              <input type="password" autoComplete="new-password" className="form-input" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={8} maxLength={128} required />
             </label>
-          )}
-          <label className="form-group">
-            <span className="form-label">New password</span>
-            <input type="password" autoComplete="new-password" className="form-input" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} minLength={8} maxLength={128} required />
-          </label>
-          <label className="form-group">
-            <span className="form-label">Confirm new password</span>
-            <input type="password" autoComplete="new-password" className="form-input" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={8} maxLength={128} required />
-          </label>
-          <button type="submit" disabled={changingPassword} className="btn-secondary w-full"><LockKeyhole className="h-4 w-4" />{changingPassword ? "Updating..." : hasPassword ? "Change password" : "Create password"}</button>
-        </form>
+            <label className="form-group">
+              <span className="form-label">Confirm new password</span>
+              <input type="password" autoComplete="new-password" className="form-input" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} minLength={8} maxLength={128} required />
+            </label>
+            <button type="submit" disabled={changingPassword} className="btn-primary w-full">{changingPassword ? "Updating..." : "Save password"}</button>
+          </form>
+        )}
       </section>
     </div>
   );

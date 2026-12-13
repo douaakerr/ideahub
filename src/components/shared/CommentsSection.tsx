@@ -190,7 +190,7 @@ export function CommentsSection({
             const displayName = isAdmin && comment.author.name
               ? comment.author.name
               : comment.author.username
-                ? `@${comment.author.username}`
+                ? comment.author.username
                 : comment.author.name ?? "Member";
 
             return (

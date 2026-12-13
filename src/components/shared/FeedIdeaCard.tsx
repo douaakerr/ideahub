@@ -68,7 +68,7 @@ export function FeedIdeaCard({
             {idea.description}
           </p>
           <div className="idea-meta mt-3">
-            <span>By {idea.author.username ? `@${idea.author.username}` : "Member"}</span>
+            <span>By {idea.author.username ? idea.author.username : "Member"}</span>
             <span>•</span>
             <span>{new Date(idea.createdAt).toLocaleDateString()}</span>
             <span>•</span>

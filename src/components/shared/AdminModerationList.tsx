@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ShieldCheck, X } from "lucide-react";
+import { IdeaAiReview } from "@/components/shared/IdeaAiReview";
 import type { IdeaCategory, IdeaStatus } from "@/generated/prisma/enums";
 import type { AdminIdeaFilterStatus } from "@/features/ideas/services/idea.service";
 import { IDEA_CATEGORY_LABELS } from "@/features/ideas/types/idea.types";
@@ -224,6 +225,8 @@ export function AdminModerationList({
                   </div>
                 )}
               </div>
+
+              <IdeaAiReview ideaId={idea.id} />
 
               {idea.status === "REJECTED" && idea.rejectionReason && (
                 <div className="rejection-box">

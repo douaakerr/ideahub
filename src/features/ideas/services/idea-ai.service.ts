@@ -1,5 +1,5 @@
-import { prisma } from "@/server/database";
 import { z } from "zod";
+import { prisma } from "@/server/database";
 
 const analysisSchema = z.object({
   summary: z.string().min(1).max(700),
@@ -11,15 +11,11 @@ const analysisSchema = z.object({
   originality: z.object({
     level: z.enum(["HIGH", "MODERATE", "LOW", "UNCERTAIN"]),
     reasoning: z.string().min(1).max(1200),
-    similarIdeas: z
-      .array(
-        z.object({
-          ideaId: z.string().min(1),
-          similarityScore: z.number().int().min(0).max(100),
-          reason: z.string().min(1).max(500),
-        }),
-      )
-      .max(8),
+    similarIdeas: z.array(z.object({
+      ideaId: z.string().min(1),
+      similarityScore: z.number().int().min(0).max(100),
+      reason: z.string().min(1).max(500),
+    })).max(8),
   }),
   feasibility: z.object({
     level: z.enum(["HIGH", "MODERATE", "LOW", "UNCERTAIN"]),
@@ -43,94 +39,36 @@ const analysisSchema = z.object({
 export type IdeaAiAnalysis = z.infer<typeof analysisSchema>;
 
 const STOP_WORDS = new Set([
-  "about",
-  "after",
-  "again",
-  "also",
-  "and",
-  "are",
-  "because",
-  "been",
-  "being",
-  "between",
-  "can",
-  "could",
-  "for",
-  "from",
-  "have",
-  "into",
-  "its",
-  "more",
-  "most",
-  "not",
-  "our",
-  "should",
-  "some",
-  "such",
-  "than",
-  "that",
-  "the",
-  "their",
-  "them",
-  "then",
-  "there",
-  "these",
-  "they",
-  "this",
-  "those",
-  "through",
-  "using",
-  "very",
-  "was",
-  "were",
-  "what",
-  "when",
-  "where",
-  "which",
-  "will",
-  "with",
-  "would",
-  "you",
-  "your",
-  "idea",
-  "club",
+  "about", "after", "again", "also", "and", "are", "because", "been", "being",
+  "between", "can", "could", "for", "from", "have", "into", "its", "more",
+  "most", "not", "our", "should", "some", "such", "than", "that", "the",
+  "their", "them", "then", "there", "these", "they", "this", "those", "through",
+  "using", "very", "was", "were", "what", "when", "where", "which", "will",
+  "with", "would", "you", "your", "idea", "club",
 ]);
 
 function tokenize(value: string) {
   return new Set(
-    value
-      .toLowerCase()
-      .match(/[\p{L}\p{N}]{3,}/gu)
-      ?.filter((word) => !STOP_WORDS.has(word)) ?? [],
+    value.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)?.filter((word) => !STOP_WORDS.has(word)) ?? []
   );
 }
 
 function rankRelatedIdeas(
   selected: { title: string; description: string; category: string },
-  candidates: Array<{
-    id: string;
-    title: string;
-    description: string;
-    category: string;
-    status: string;
-  }>,
+  candidates: Array<{ id: string; title: string; description: string; category: string; status: string }>
 ) {
   const selectedWords = tokenize(selected.title + " " + selected.description);
 
   return candidates
     .map((candidate) => {
       const words = tokenize(candidate.title + " " + candidate.description);
-      const intersection = [...selectedWords].filter((word) =>
-        words.has(word),
-      ).length;
+      const intersection = [...selectedWords].filter((word) => words.has(word)).length;
       const union = new Set([...selectedWords, ...words]).size;
       const lexicalScore = union ? intersection / union : 0;
       const categoryBoost = candidate.category === selected.category ? 0.08 : 0;
       return {
         ...candidate,
-        retrievalScore: Math.round(
-          Math.min(1, lexicalScore + categoryBoost) * 100,
-        ),
+        retrievalScore: Math.round(Math.min(1, lexicalScore + categoryBoost) * 100),
       };
     })
     .filter((candidate) => candidate.retrievalScore > 0)
@@ -139,8 +77,7 @@ function rankRelatedIdeas(
 }
 
 function parseModelJson(content: string) {
-  const cleaned = content
-    .trim()
+  const cleaned = content.trim()
     .replace(/^\x60{3}(?:json)?\s*/i, "")
     .replace(/\s*\x60{3}$/i, "");
   const start = cleaned.indexOf("{");
@@ -159,13 +96,7 @@ export async function analyzeIdeaWithAi(ideaId: string) {
 
   const idea = await prisma.idea.findUnique({
     where: { id: ideaId },
-    select: {
-      id: true,
-      title: true,
-      description: true,
-      category: true,
-      status: true,
-    },
+    select: { id: true, title: true, description: true, category: true, status: true },
   });
 
   if (!idea) return { status: "not_found" as const };
@@ -175,13 +106,7 @@ export async function analyzeIdeaWithAi(ideaId: string) {
       where: { id: { not: ideaId } },
       orderBy: { createdAt: "desc" },
       take: 150,
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        category: true,
-        status: true,
-      },
+      select: { id: true, title: true, description: true, category: true, status: true },
     }),
     prisma.idea.count({ where: { id: { not: ideaId } } }),
   ]);
@@ -197,15 +122,9 @@ export async function analyzeIdeaWithAi(ideaId: string) {
     },
     existingIdeasInDatabase: totalIdeas,
     retrievalCandidatesScanned: allIdeas.length,
-    comparisonCandidates: relatedIdeas.map(
-      ({ id, title, description, category, status }) => ({
-        id,
-        title,
-        description,
-        category,
-        status,
-      }),
-    ),
+    comparisonCandidates: relatedIdeas.map(({ id, title, description, category, status }) => ({
+      id, title, description, category, status,
+    })),
   };
 
   const systemPrompt = [
@@ -220,66 +139,67 @@ export async function analyzeIdeaWithAi(ideaId: string) {
     "Scores are integers from 0 to 100. Include only candidate IDs supplied in the comparison data. Keep the report concise, specific, and fair.",
   ].join("\n");
 
-  const model =
-    process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3.5-lightning-30b-a3b";
-  const response = await fetch(
-    "https://integrate.api.nvidia.com/v1/chat/completions",
-    {
-      method: "POST",
-      headers: {
-        Authorization: "Bearer " + apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: JSON.stringify(promptData) },
-        ],
-        temperature: 0.2,
-        max_tokens: 4096,
-      }),
-      signal: AbortSignal.timeout(45_000),
-    },
-  );
+  const model = process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3.5-lightning-30b-a3b";
+  const requestBody = JSON.stringify({
+    model,
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: JSON.stringify(promptData) },
+    ],
+    temperature: 0.2,
+    max_tokens: 4096,
+  });
+
+  let response: Response | undefined;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      response = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + apiKey,
+          "Content-Type": "application/json",
+        },
+        body: requestBody,
+        signal: AbortSignal.timeout(45_000),
+      });
+      break;
+    } catch (cause) {
+      const isNetworkError = cause instanceof TypeError;
+      if (!isNetworkError || attempt === 2) {
+        console.error("Could not connect to NVIDIA:", cause);
+        throw new Error(
+          "NVIDIA is temporarily unreachable from the server. Check the server's outbound internet connection and try again."
+        );
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+    }
+  }
+
+  if (!response) {
+    throw new Error("NVIDIA is temporarily unreachable from the server. Please try again.");
+  }
 
   if (!response.ok) {
     const details = await response.text().catch(() => "");
-    console.error(
-      "NVIDIA analysis request failed:",
-      response.status,
-      details.slice(0, 500),
-    );
-    throw new Error(
-      "The AI provider could not complete the analysis. Please try again.",
-    );
+    console.error("NVIDIA analysis request failed:", response.status, details.slice(0, 500));
+    throw new Error("The AI provider could not complete the analysis. Please try again.");
   }
 
   const payload: unknown = await response.json();
-  const providerResponse = z
-    .object({
-      choices: z
-        .array(
-          z.object({
-            message: z.object({
-              content: z.string().nullable().optional(),
-              refusal: z.string().nullable().optional(),
-            }),
-            finish_reason: z.string().nullable().optional(),
-          }),
-        )
-        .min(1),
-    })
-    .safeParse(payload);
+  const providerResponse = z.object({
+    choices: z.array(z.object({
+      message: z.object({
+        content: z.string().nullable().optional(),
+        refusal: z.string().nullable().optional(),
+      }),
+      finish_reason: z.string().nullable().optional(),
+    })).min(1),
+  }).safeParse(payload);
 
   if (!providerResponse.success) {
-    console.error(
-      "Unexpected NVIDIA response format:",
-      providerResponse.error.issues,
-    );
-    throw new Error(
-      "NVIDIA returned a response in an unexpected format. Please try again.",
-    );
+    console.error("Unexpected NVIDIA response format:", providerResponse.error.issues);
+    throw new Error("NVIDIA returned a response in an unexpected format. Please try again.");
   }
 
   const firstChoice = providerResponse.data.choices[0];
@@ -295,13 +215,11 @@ export async function analyzeIdeaWithAi(ideaId: string) {
     });
 
     if (refusal) {
-      throw new Error(
-        "The AI model declined to analyze this idea. Please try again with a different description.",
-      );
+      throw new Error("The AI model declined to analyze this idea. Please try again with a different description.");
     }
 
     throw new Error(
-      `NVIDIA returned no text content (finish reason: ${finishReason}). The model may have reached its output limit or returned an unsupported response. Please try again.`,
+      `NVIDIA returned no text content (finish reason: ${finishReason}). The model may have reached its output limit or returned an unsupported response. Please try again.`
     );
   }
 
@@ -311,9 +229,7 @@ export async function analyzeIdeaWithAi(ideaId: string) {
     ...parsed,
     originality: {
       ...parsed.originality,
-      similarIdeas: parsed.originality.similarIdeas.filter((item) =>
-        candidateIds.has(item.ideaId),
-      ),
+      similarIdeas: parsed.originality.similarIdeas.filter((item) => candidateIds.has(item.ideaId)),
     },
   };
 
@@ -324,10 +240,7 @@ export async function analyzeIdeaWithAi(ideaId: string) {
       searchedIdeas: allIdeas.length,
       totalIdeas,
       candidates: relatedIdeas.map(({ id, title, category, status }) => ({
-        id,
-        title,
-        category,
-        status,
+        id, title, category, status,
       })),
     },
     model,

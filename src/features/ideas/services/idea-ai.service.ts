@@ -165,14 +165,40 @@ export async function analyzeIdeaWithAi(ideaId: string) {
   }
 
   const payload: unknown = await response.json();
-  const content = z.object({
+  const providerResponse = z.object({
     choices: z.array(z.object({
-      message: z.object({ content: z.string() }),
+      message: z.object({
+        content: z.string().nullable().optional(),
+        refusal: z.string().nullable().optional(),
+      }),
+      finish_reason: z.string().nullable().optional(),
     })).min(1),
-  }).parse(payload).choices[0]?.message.content;
+  }).safeParse(payload);
+
+  if (!providerResponse.success) {
+    console.error("Unexpected NVIDIA response format:", providerResponse.error.issues);
+    throw new Error("NVIDIA returned a response in an unexpected format. Please try again.");
+  }
+
+  const firstChoice = providerResponse.data.choices[0];
+  const content = firstChoice?.message.content?.trim();
 
   if (!content) {
-    throw new Error("The AI provider returned an empty response.");
+    const finishReason = firstChoice?.finish_reason ?? "unknown";
+    const refusal = firstChoice?.message.refusal;
+    console.error("NVIDIA returned no message content:", {
+      finishReason,
+      refusal: refusal?.slice(0, 300),
+      messageFields: Object.keys(firstChoice?.message ?? {}),
+    });
+
+    if (refusal) {
+      throw new Error("The AI model declined to analyze this idea. Please try again with a different description.");
+    }
+
+    throw new Error(
+      `NVIDIA returned no text content (finish reason: ${finishReason}). The model may have reached its output limit or returned an unsupported response. Please try again.`
+    );
   }
 
   const parsed = analysisSchema.parse(parseModelJson(content));

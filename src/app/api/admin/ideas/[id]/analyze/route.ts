@@ -29,7 +29,11 @@ export async function POST(
   } catch (cause) {
     console.error("Idea AI analysis failed:", cause);
     const message = cause instanceof Error ? cause.message : "AI analysis failed.";
-    const status = message === "NVIDIA_API_KEY is not configured." ? 503 : 502;
+    const status =
+      message === "NVIDIA_API_KEY is not configured." ||
+      message.startsWith("NVIDIA is temporarily unreachable")
+        ? 503
+        : 502;
     return NextResponse.json(
       { error: status === 503 ? "AI analysis is not configured yet." : message },
       { status }

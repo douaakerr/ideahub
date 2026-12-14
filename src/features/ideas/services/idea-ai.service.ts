@@ -139,7 +139,7 @@ export async function analyzeIdeaWithAi(ideaId: string) {
     "Scores are integers from 0 to 100. Include only candidate IDs supplied in the comparison data. Keep the report concise, specific, and fair.",
   ].join("\n");
 
-  const model = process.env.NVIDIA_MODEL ?? "meta/llama-3.3-70b-instruct";
+  const model = process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3.5-lightning-30b-a3b";
   const response = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
     method: "POST",
     headers: {

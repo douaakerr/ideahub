@@ -351,17 +351,13 @@ export function IdeaAiReview({ ideaId }: { ideaId: string }) {
 
             <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
               <h4 className="text-sm font-semibold text-primary">Originality & database check</h4>
-              <div className="mt-4 flex items-center gap-4 rounded-xl bg-background/70 p-4">
-                <ScoreRing
-                  value={analysis.originality.level === "HIGH" ? 90 : analysis.originality.level === "MODERATE" ? 65 : analysis.originality.level === "LOW" ? 30 : 0}
-                  color={analysis.originality.level === "HIGH" ? "#16A34A" : analysis.originality.level === "MODERATE" ? "#D97706" : analysis.originality.level === "LOW" ? "#E11D48" : "#94A3B8"}
-                  label="Originality indicator"
-                />
-                <div className="min-w-0">
-                  <p className="text-xs text-muted">Originality assessment</p>
-                  <div className="mt-1"><OriginalityBadge level={analysis.originality.level} /></div>
-                  <p className="mt-2 text-xs leading-5 text-muted">{analysis.originality.reasoning}</p>
+              <div className="mt-4 rounded-xl bg-background/70 p-4">
+                <p className="text-xs font-medium text-muted">Originality assessment</p>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <OriginalityBadge level={analysis.originality.level} />
+                  <span className="text-xs text-muted">Qualitative assessment, not a numeric originality score</span>
                 </div>
+                <p className="mt-3 text-sm leading-6 text-muted">{analysis.originality.reasoning}</p>
               </div>
               <div className="mt-4 rounded-xl border border-border p-4">
                 <div className="flex items-end justify-between gap-3">

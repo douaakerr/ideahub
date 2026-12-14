@@ -13,7 +13,7 @@ export interface CommentItem {
   author: {
     id: string;
     username: string | null;
-    name?: string;
+    name: string;
     image: string | null;
   };
 }
@@ -189,24 +189,22 @@ export function CommentsSection({
             const isOwner = currentUserId === comment.authorId;
             const canDelete = isOwner || isAdmin;
             const isEditing = editingId === comment.id;
-            const displayName = isAdmin && comment.author.name
-              ? comment.author.name
-              : comment.author.username
-                ? comment.author.username
-                : comment.author.name ?? "Member";
+            const displayName = comment.author.username || comment.author.name || "Member";
 
             return (
               <div key={comment.id} className="card">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
-                    {comment.author.image ? (
-                      <Image src={comment.author.image} alt="" width={36} height={36} unoptimized className="h-9 w-9 shrink-0 rounded-full object-cover" />
-                    ) : (
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-muted">
-                        <UserRound className="h-4 w-4" />
-                      </span>
-                    )}
-                    <span className="truncate text-sm font-semibold text-primary">{displayName}</span>
+                    <Link href={`/members/${comment.author.id}`} className="flex min-w-0 items-center gap-2 rounded-full hover:text-brand-blue">
+                      {comment.author.image ? (
+                        <Image src={comment.author.image} alt="" width={36} height={36} unoptimized className="h-9 w-9 shrink-0 rounded-full object-cover" />
+                      ) : (
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface text-muted">
+                          <UserRound className="h-4 w-4" />
+                        </span>
+                      )}
+                      <span className="truncate text-sm font-semibold text-primary hover:text-brand-blue">{displayName}</span>
+                    </Link>
                   </div>
                   <span className="shrink-0 text-xs text-muted">{new Date(comment.createdAt).toLocaleDateString()}</span>
                 </div>

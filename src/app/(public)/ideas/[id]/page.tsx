@@ -88,7 +88,7 @@ export default async function IdeaDetailPage({
               ) : (
                 <UserRound className="h-4 w-4" />
               )}
-              <span>{idea.author.username ? idea.author.username : "Member"}</span>
+              <Link href={`/members/${idea.author.id}`} className="font-medium hover:text-brand-blue">{idea.author.username || idea.author.name || "Member"}</Link>
               <span>•</span>
               <span>{new Date(idea.createdAt).toLocaleDateString()}</span>
             </div>

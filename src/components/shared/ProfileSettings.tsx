@@ -158,7 +158,7 @@ export function ProfileSettings({ name: initialName, username: initialUsername, 
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-primary"><UserRound className="h-5 w-5" /></div>
           <div>
             <h2 className="text-base font-semibold text-primary">Personal information</h2>
-            <p className="text-sm text-muted">Your username is shown publicly. Your full name stays available to club admins.</p>
+            <p className="text-sm text-muted">Your username is shown publicly, or your full name if you have not set a username.</p>
           </div>
         </div>
 

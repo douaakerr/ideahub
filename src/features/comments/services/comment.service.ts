@@ -1,7 +1,7 @@
 import { prisma } from "@/server/database";
 import type { CommentViewer } from "../types/comment.types";
 
-function getCommentSelect(isAdmin: boolean) {
+function getCommentSelect() {
   return {
     id: true,
     content: true,
@@ -14,7 +14,7 @@ function getCommentSelect(isAdmin: boolean) {
         id: true,
         username: true,
         image: true,
-        ...(isAdmin ? { name: true } : {}),
+        name: true,
       },
     },
   } as const;
@@ -48,7 +48,7 @@ export async function listIdeaComments(
       orderBy: { createdAt: "asc" },
       skip: (page - 1) * limit,
       take: limit,
-      select: getCommentSelect(viewer?.role === "ADMIN"),
+      select: getCommentSelect(),
     }),
     prisma.comment.count({ where: { ideaId } }),
   ]);
@@ -64,7 +64,6 @@ export async function createComment(
   ideaId: string,
   authorId: string,
   content: string,
-  authorIsAdmin = false
 ) {
   const idea = await prisma.idea.findUnique({
     where: { id: ideaId },
@@ -85,7 +84,7 @@ export async function createComment(
       ideaId,
       authorId,
     },
-    select: getCommentSelect(authorIsAdmin),
+    select: getCommentSelect(),
   });
 
   return { status: "ok" as const, comment };
@@ -112,7 +111,7 @@ export async function updateComment(
   const comment = await prisma.comment.update({
     where: { id: commentId },
     data: { content },
-    select: getCommentSelect(viewer.role === "ADMIN"),
+    select: getCommentSelect(),
   });
 
   return { status: "ok" as const, comment };

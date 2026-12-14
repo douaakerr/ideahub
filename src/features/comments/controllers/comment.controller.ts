@@ -62,8 +62,7 @@ export async function handleCreateComment(request: Request, ideaId: string) {
   const result = await createComment(
     ideaId,
     session.user.id,
-    parsed.data.content,
-    session.user.role === "ADMIN"
+    parsed.data.content
   );
 
   if (result.status === "not_found") {

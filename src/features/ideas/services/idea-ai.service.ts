@@ -140,23 +140,45 @@ export async function analyzeIdeaWithAi(ideaId: string) {
   ].join("\n");
 
   const model = process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3.5-lightning-30b-a3b";
-  const response = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: "Bearer " + apiKey,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: JSON.stringify(promptData) },
-      ],
-      temperature: 0.2,
-      max_tokens: 4096,
-    }),
-    signal: AbortSignal.timeout(45_000),
+  const requestBody = JSON.stringify({
+    model,
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: JSON.stringify(promptData) },
+    ],
+    temperature: 0.2,
+    max_tokens: 4096,
   });
+
+  let response: Response | undefined;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      response = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + apiKey,
+          "Content-Type": "application/json",
+        },
+        body: requestBody,
+        signal: AbortSignal.timeout(45_000),
+      });
+      break;
+    } catch (cause) {
+      const isNetworkError = cause instanceof TypeError;
+      if (!isNetworkError || attempt === 2) {
+        console.error("Could not connect to NVIDIA:", cause);
+        throw new Error(
+          "NVIDIA is temporarily unreachable from the server. Check the server's outbound internet connection and try again."
+        );
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+    }
+  }
+
+  if (!response) {
+    throw new Error("NVIDIA is temporarily unreachable from the server. Please try again.");
+  }
 
   if (!response.ok) {
     const details = await response.text().catch(() => "");

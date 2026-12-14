@@ -153,7 +153,7 @@ export async function analyzeIdeaWithAi(ideaId: string) {
         { role: "user", content: JSON.stringify(promptData) },
       ],
       temperature: 0.2,
-      max_tokens: 1800,
+      max_tokens: 4096,
     }),
     signal: AbortSignal.timeout(45_000),
   });
